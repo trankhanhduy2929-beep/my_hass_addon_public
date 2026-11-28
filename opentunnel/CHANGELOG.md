@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 - 2026-11-28
+
+- Thêm lớp bảo vệ tùy chọn `protect` dùng HAProxy trên loopback và PROXY
+  protocol từ OpenTunnel.
+- Giới hạn request theo IP qua `rate_limit_per_minute` (mặc định 300/phút).
+- Xoá `Forwarded`/`X-Forwarded-*` do khách gửi và đặt lại IP thật cho Home
+  Assistant; hỗ trợ `trusted_proxies` của HA.
+- Thêm trạng thái lớp bảo vệ trong panel và hướng dẫn cấu hình HAProxy,
+  `trusted_proxies`, giới hạn DDoS.
+- Bump add-on lên 0.2.0; dùng base Python Alpine 3.24 và cài HAProxy.
+
 ## 0.1.3 - 2026-11-28
 
 - Bỏ tùy chọn `start_paused`; add-on luôn khởi động ở trạng thái bật.

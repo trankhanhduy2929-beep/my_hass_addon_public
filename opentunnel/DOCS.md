@@ -27,11 +27,16 @@ add-on vẫn tiếp tục chạy.
 | `ca_cert` | rỗng | Tệp PEM trong `/ssl` để tin cậy thêm CA (proxy chặn TLS hoặc máy chủ tự dựng). |
 | `log_level` | `info` | `debug`, `info`, `warn` hoặc `error`. |
 | `auto_stop_minutes` | `0` | Tự tạm dừng tunnel sau số phút không có kết nối. `0` là tắt. |
+| `protect` | `false` | Bật HAProxy nội bộ: giới hạn request theo IP, bỏ header giả và chuyển IP thật tới Home Assistant. Không phải lớp chống DDoS toàn diện. |
+| `rate_limit_per_minute` | `300` | Số request tối đa trong 60 giây cho mỗi IP khi `protect: true`. `0` là không giới hạn. Tăng nếu nhiều người dùng chung IP. |
 
 Sau khi lưu tùy chọn, Home Assistant khởi động lại add-on.
 
 ## Tăng cường bảo mật
 
+- Bật `protect: true` để giới hạn request theo IP và chuyển IP thật qua
+  HAProxy. Đây là lớp giảm lạm dụng ở mức HTTP, không chống được DDoS dung
+  lượng lớn.
 - Cân nhắc `auto_stop_minutes: 30` nếu chỉ dùng truy cập từ xa theo lúc.
 - Add-on luôn khởi động ở trạng thái bật; tạm dừng chỉ có hiệu lực trong phiên
   hiện tại.
@@ -39,6 +44,8 @@ Sau khi lưu tùy chọn, Home Assistant khởi động lại add-on.
   audit log kèm user Home Assistant khi Supervisor cung cấp.
 - OpenTunnel vẫn dựa vào đăng nhập Home Assistant. Cần lớp xác thực thứ hai thì
   dùng Cloudflare Access hoặc Tailscale phía trước.
+- Khi URL bị tấn công, dùng **Tạm dừng** để cắt truy cập ngay; sau đó **Đổi
+  URL** nếu URL đã bị lộ.
 
 ## Tạm dừng và đổi URL
 
@@ -53,9 +60,27 @@ URL công khai **không phải xác thực**. Ai có URL đều thấy trang đ�
 Assistant. Hãy bật xác thực 2 lớp, dùng mật khẩu mạnh và chỉ chia sẻ URL với
 người tin cậy.
 
-Home Assistant thấy request đến từ IP của add-on, không thấy IP khách. Vì vậy
-log không có IP thật và tính năng chặn IP (`ip_ban_enabled`) có thể chặn chung
-IP add-on. Cân nhắc tắt tính năng này hoặc hiểu rõ hệ quả.
+Khi `protect: false`, Home Assistant thấy request đến từ IP của add-on, không
+thấy IP khách. Vì vậy log không có IP thật và tính năng chặn IP
+(`ip_ban_enabled`) có thể chặn chung IP add-on. Cân nhắc tắt tính năng này hoặc
+hiểu rõ hệ quả.
+
+Khi `protect: true`, HAProxy nhận IP thật từ PROXY protocol, xoá
+`Forwarded`/`X-Forwarded-*` do khách gửi và đặt lại `X-Forwarded-For`/
+`X-Real-IP`. Home Assistant chỉ dùng các header này khi bật
+`use_x_forwarded_for: true` và thêm dải IP add-on vào `trusted_proxies`, ví dụ:
+
+```yaml
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 172.30.32.0/23
+```
+
+Chỉ thêm dải đủ hẹp và hiểu rằng add-on khác trong dải đó có thể giả IP. Giới
+hạn request theo IP vẫn hoạt động dù Home Assistant có tin header hay không.
+Khi bật `protect`, nhật ký add-on có thêm IP khách và đường dẫn request do
+HAProxy ghi.
 
 Không dùng `trusted_networks` hay header `X-Forwarded-*` của khách để quyết định
 tin cậy khi đi qua tunnel. Panel OpenTunnel chỉ dành cho quản trị viên và không
@@ -71,6 +96,10 @@ mở cổng `8099` ra ngoài.
 - **Đăng nhập lặp lại:** cookie gắn với hostname; đăng nhập lại khi đổi giữa URL
   LAN và URL OpenTunnel.
 - **Bị chặn IP:** gỡ IP add-on khỏi danh sách chặn hoặc tắt `ip_ban_enabled`.
+  Nếu đã bật `protect`, kiểm tra `trusted_proxies` để HA thấy IP thật.
+- **429 / lớp bảo vệ lỗi:** tăng `rate_limit_per_minute` nếu nhiều người dùng
+  chung IP; xem nhật ký nếu HAProxy không chạy; tắt `protect` để quay về route
+  trực tiếp.
 - **URL bị lộ:** dùng **Đổi URL** hoặc **Tạm dừng** trong panel.
 
 ## Giới hạn
@@ -79,6 +108,9 @@ mở cổng `8099` ra ngoài.
 - Cần Home Assistant OS hoặc Supervised để cài add-on.
 - OpenTunnel CLI được ghim trong `Dockerfile`; cập nhật bằng cách tăng
   `OPENTUNNEL_VERSION`.
+- Lớp bảo vệ `protect` chỉ giới hạn request/connection ở tầng HTTP và dựa trên
+  IP. Nó không chống DDoS dung lượng lớn, không thay thế WAF/Cloudflare Access
+  và không bảo vệ nếu kẻ tấn công dùng nhiều IP phân tán.
 
 ## Giấy phép
 

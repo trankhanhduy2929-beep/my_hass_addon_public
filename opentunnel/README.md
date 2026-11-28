@@ -18,11 +18,11 @@ OpenTunnel chỉ chuyển tiếp luồng TCP đã mã hóa.
 - Panel trong Home Assistant: xem URL công khai, mã QR, trạng thái kết nối,
   chứng chỉ, máy đích và nhật ký.
 - Tự khởi động lại cùng Home Assistant; có watchdog cho tiến trình quản lý.
-- Tạm dừng / bật lại tunnel ngay trong panel; trạng thái được giữ qua lần khởi
-  động.
+- Tạm dừng / bật lại tunnel ngay trong panel.
 - Tự tạm dừng sau số phút không có kết nối (tùy chọn, mặc định tắt).
+- Lớp bảo vệ tùy chọn bằng HAProxy: giới hạn request theo IP, loại bỏ header
+  giả và chuyển IP thật của khách tới Home Assistant.
 - Đổi URL ngẫu nhiên khi URL bị lộ, có xác nhận trước khi đổi.
-- Tạm dừng trong phiên hiện tại; add-on luôn bật lại tunnel khi khởi động.
 - Thao tác từ panel được ghi audit log kèm người dùng Home Assistant.
 - Hỗ trợ máy chủ OpenTunnel tự dựng qua tùy chọn `api`, và CA riêng cho proxy
   TLS-inspecting qua `ca_cert`.
@@ -69,6 +69,8 @@ Khi xong, URL công khai xuất hiện trong panel.
 | `ca_cert` | rỗng | Đường dẫn PEM tin cậy thêm, dùng khi có proxy chặn TLS. Thư mục `/ssl` được gắn vào add-on. |
 | `log_level` | `info` | `debug`, `info`, `warn` hoặc `error`. Mức `info` ghi sự kiện kết nối, có thể gồm địa chỉ khách; `warn`/`error` ít chi tiết hơn. |
 | `auto_stop_minutes` | `0` | Tự tạm dừng tunnel sau số phút không có kết nối nào. `0` là tắt. Bật lại bằng nút trong panel. |
+| `protect` | `false` | Bật lớp HAProxy nội bộ: giới hạn request theo IP, bỏ header `Forwarded`/`X-Forwarded-*` do khách gửi và đặt lại IP thật. Nên bật khi URL công khai. |
+| `rate_limit_per_minute` | `300` | Số request tối đa trong 60 giây cho mỗi IP khi `protect: true`. `0` là không giới hạn. Tăng nếu nhiều người dùng chung một IP (NAT). |
 
 `target` được phân giải **bên trong container của add-on**, không phải trên máy
 host. `127.0.0.1:8123` trỏ vào chính container add-on, không phải Home
@@ -104,20 +106,32 @@ phần nhãn phía trước, không đổi tên miền gốc.
   sau khi add-on/Home Assistant khởi động lại.
 - Panel chỉ nhận request từ Supervisor; các thao tác thay đổi trạng thái cần
   header nội bộ và được ghi audit log kèm user Home Assistant (khi có).
+- Bật `protect: true` để giới hạn request theo IP và chuyển IP thật qua
+  HAProxy. Lớp này giảm lạm dụng/brute-force phân tán ở mức request nhưng
+  **không chống được DDoS dung lượng lớn**.
 - Nếu cần lớp xác thực thứ hai trước Home Assistant, dùng Cloudflare Access
   hoặc Tailscale; OpenTunnel vẫn chỉ dựa vào đăng nhập của Home Assistant.
 - Mặc định `random` giữ URL ngoài certificate transparency log. Chọn `@` hoặc tên dễ đoán làm URL dễ bị quét hơn, tuy vẫn cần đăng nhập Home Assistant.
 
 Các điểm cần biết khi chạy sau tunnel:
 
-- **Home Assistant thấy IP của add-on**, không thấy IP của khách. Client
-  OpenTunnel chuyển tiếp nguyên văn HTTP và không thêm `X-Forwarded-For`. Vì
-  vậy log của Home Assistant không có IP thật, và tính năng chặn IP
+- **Khi `protect: false`**, Home Assistant thấy IP của add-on, không thấy IP
+  của khách. Client OpenTunnel chuyển tiếp nguyên văn HTTP và không thêm
+  `X-Forwarded-For`. Log Home Assistant không có IP thật, và tính năng chặn IP
   (`ip_ban_enabled`) sẽ chặn chung IP add-on — có thể khoá mọi người nếu một
   người đăng nhập sai nhiều lần. Cân nhắc tắt `ip_ban_enabled` hoặc hiểu rõ hệ
   quả này.
-- Không bật `trusted_networks` dựa trên địa chỉ nguồn khi đi qua tunnel.
-- Không dựa vào header `X-Forwarded-*` của khách để quyết định tin cậy.
+- **Khi `protect: true`**, HAProxy nhận IP thật từ PROXY protocol của
+  OpenTunnel, bỏ header giả và gửi `X-Forwarded-For`/`X-Real-IP` đã đặt lại.
+  Home Assistant chỉ dùng các header này nếu bạn bật `use_x_forwarded_for` và
+  thêm dải IP add-on vào `trusted_proxies` (ví dụ `172.30.32.0/23`). Chỉ làm vậy
+  khi bạn hiểu rằng mọi add-on trong dải đó có thể giả IP. Giới hạn request
+  theo IP vẫn hoạt động dù HA có tin header hay không. Khi bật, nhật ký add-on
+  có thêm IP khách và đường dẫn request do HAProxy ghi.
+- Không dựa vào header `X-Forwarded-*` do khách gửi để quyết định tin cậy;
+  lớp bảo vệ đã xoá các header này trước khi chuyển tiếp.
+- Không đặt `protect: true` nếu `target` trỏ tới chính cổng proxy nội bộ
+  `127.0.0.1:18123`.
 - OpenTunnel thấy metadata kết nối (tên miền tunnel, thời điểm, IP công khai của
   khách) nhưng không thấy nội dung HTTP đã giải mã và không giữ khóa riêng TLS.
 - Panel OpenTunnel chỉ dành cho quản trị viên Home Assistant và chạy qua
@@ -138,9 +152,12 @@ Các điểm cần biết khi chạy sau tunnel:
 - Tạm dừng chỉ có hiệu lực trong phiên hiện tại; add-on luôn bật lại khi khởi
   động.
 - Giữ `route_name: random`; đổi URL ngay nếu URL bị lộ.
-- Bật 2FA, dùng mật khẩu mạnh và không thêm IP add-on vào `trusted_proxies`.
-- Với nhu cầu bảo mật cao, đặt Cloudflare Access hoặc Tailscale trước
-  OpenTunnel.
+- Bật 2FA, dùng mật khẩu mạnh; chỉ thêm IP add-on vào `trusted_proxies` khi
+  bạn cần HA thấy IP thật và hiểu rõ đánh đổi.
+- Bật `protect: true` và chỉnh `rate_limit_per_minute` cho phù hợp. IP dùng
+  chung (NAT) có thể cần tăng giới hạn.
+- Với nhu cầu bảo mật cao hoặc chống DDoS, đặt Cloudflare Access hoặc Tailscale
+  trước OpenTunnel; add-on không thể chống DDoS dung lượng lớn.
 
 ### Tạm dừng và đổi URL
 
@@ -180,10 +197,21 @@ xoá cookie cũ nếu cần.
 
 ### IP của khách bị chặn
 
-Home Assistant thấy mọi request đến từ IP của add-on. Nếu `ip_ban_enabled` đang
-bật và ai đó đăng nhập sai, Home Assistant có thể chặn IP add-on. Tắt
-`ip_ban_enabled` hoặc gỡ IP đó khỏi danh sách chặn, rồi khởi động lại add-on
-nếu cần.
+Khi `protect: false`, Home Assistant thấy mọi request đến từ IP của add-on.
+Nếu `ip_ban_enabled` đang bật và ai đó đăng nhập sai, Home Assistant có thể
+chặn IP add-on. Tắt `ip_ban_enabled` hoặc gỡ IP đó khỏi danh sách chặn.
+
+Khi `protect: true` nhưng Home Assistant vẫn thấy IP add-on, kiểm tra
+`use_x_forwarded_for` và `trusted_proxies` trong cấu hình `http:` của Home
+Assistant. Đừng thêm dải IP quá rộng nếu không cần.
+
+### Bị 429 hoặc lớp bảo vệ báo lỗi
+
+- 429 là giới hạn `rate_limit_per_minute` theo IP. Tăng giới hạn nếu nhiều
+  người dùng chung IP, hoặc giảm nếu bị lạm dụng.
+- Nếu panel báo **Lỗi lớp bảo vệ**, xem nhật ký. Kiểm tra cổng nội bộ `18123`
+  không bị chiếm, HAProxy có trong image và `target` không trùng cổng proxy.
+- Tắt `protect` rồi khởi động lại add-on để quay về route trực tiếp nếu cần.
 
 ### Muốn dùng máy chủ OpenTunnel tự dựng
 
@@ -203,12 +231,17 @@ Máy chủ OpenTunnel (Fly.io hoặc tự dựng)
 Add-on OpenTunnel trên máy HA
     │ kết thúc TLS, chuyển tiếp HTTP/WebSocket đã giải mã
     ▼
+HAProxy nội bộ (tùy chọn, protect: true)
+    │ loopback + PROXY protocol, giới hạn request theo IP
+    ▼
 Home Assistant core — homeassistant:8123
 ```
 
-Add-on gồm hai phần:
+Add-on gồm các phần:
 
 - `opentunnel serve` chạy nền, giữ tunnel và áp dụng route.
+- HAProxy tùy chọn trên loopback khi `protect: true`; chỉ nhận kết nối có
+  PROXY protocol từ OpenTunnel.
 - Một HTTP server nhỏ phục vụ panel Ingress và API trạng thái.
 
 Tiến trình Python quản lý vòng đời: lần đầu chạy `opentunnel up` để tạo định

@@ -28,3 +28,15 @@ configuration:
     description: >-
       Pause the tunnel after this many minutes without any active connection.
       Use 0 to disable. Resume from the panel.
+  protect:
+    name: Protection layer
+    description: >-
+      Run an internal HAProxy to rate-limit per IP, strip spoofed forwarding
+      headers and pass the real visitor address to Home Assistant. Recommended
+      for a public URL. This is not full DDoS protection.
+  rate_limit_per_minute:
+    name: Requests per minute
+    description: >-
+      Maximum requests in 60 seconds per IP address when the protection layer
+      is enabled. Use 0 for no limit. Shared (NAT) addresses may need a higher
+      value.

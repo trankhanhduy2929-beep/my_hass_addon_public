@@ -27,3 +27,14 @@ configuration:
     description: >-
       Tự tạm dừng tunnel sau số phút không có kết nối nào. 0 là tắt. Bật lại
       bằng nút trong panel.
+  protect:
+    name: Lớp bảo vệ
+    description: >-
+      Bật HAProxy nội bộ để giới hạn request theo IP, loại bỏ header giả và
+      chuyển IP thật của khách tới Home Assistant. Nên bật khi URL công khai.
+      Đây không phải lớp chống DDoS toàn diện.
+  rate_limit_per_minute:
+    name: Giới hạn request mỗi phút
+    description: >-
+      Số request tối đa trong 60 giây cho mỗi địa chỉ IP khi bật Lớp bảo vệ.
+      0 là không giới hạn. IP dùng chung (NAT) có thể cần tăng giá trị này.
