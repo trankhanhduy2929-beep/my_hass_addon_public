@@ -26,8 +26,16 @@ add-on vẫn tiếp tục chạy.
 | `api` | rỗng | URL máy chủ OpenTunnel tự dựng. Để trống dùng `https://opentunnel.xyz`. |
 | `ca_cert` | rỗng | Tệp PEM trong `/ssl` để tin cậy thêm CA (proxy chặn TLS hoặc máy chủ tự dựng). |
 | `log_level` | `info` | `debug`, `info`, `warn` hoặc `error`. |
+| `auto_stop_minutes` | `0` | Tự tạm dừng tunnel sau số phút không có kết nối. `0` là tắt. |
 
 Sau khi lưu tùy chọn, Home Assistant khởi động lại add-on.
+
+## Tạm dừng và đổi URL
+
+- **Tạm dừng** ở panel dừng tunnel nhưng giữ URL; bấm **Bật tunnel** để dùng lại.
+- **Tự tạm dừng** (tùy chọn) kích hoạt khi không có kết nối nào trong thời gian
+  cấu hình.
+- **Đổi URL** chỉ có khi `route_name=random`; URL cũ mất hiệu lực ngay.
 
 ## Bảo mật
 
@@ -53,6 +61,7 @@ mở cổng `8099` ra ngoài.
 - **Đăng nhập lặp lại:** cookie gắn với hostname; đăng nhập lại khi đổi giữa URL
   LAN và URL OpenTunnel.
 - **Bị chặn IP:** gỡ IP add-on khỏi danh sách chặn hoặc tắt `ip_ban_enabled`.
+- **URL bị lộ:** dùng **Đổi URL** hoặc **Tạm dừng** trong panel.
 
 ## Giới hạn
 

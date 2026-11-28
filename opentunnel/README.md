@@ -18,6 +18,10 @@ OpenTunnel chỉ chuyển tiếp luồng TCP đã mã hóa.
 - Panel trong Home Assistant: xem URL công khai, mã QR, trạng thái kết nối,
   chứng chỉ, máy đích và nhật ký.
 - Tự khởi động lại cùng Home Assistant; có watchdog cho tiến trình quản lý.
+- Tạm dừng / bật lại tunnel ngay trong panel; trạng thái được giữ qua lần khởi
+  động.
+- Tự tạm dừng sau số phút không có kết nối (tùy chọn, mặc định tắt).
+- Đổi URL ngẫu nhiên khi URL bị lộ, có xác nhận trước khi đổi.
 - Hỗ trợ máy chủ OpenTunnel tự dựng qua tùy chọn `api`, và CA riêng cho proxy
   TLS-inspecting qua `ca_cert`.
 
@@ -62,6 +66,7 @@ Khi xong, URL công khai xuất hiện trong panel.
 | `api` | rỗng | Máy chủ OpenTunnel tự dựng, ví dụ `https://tunnel.example.com`. Để trống dùng `https://opentunnel.xyz`. |
 | `ca_cert` | rỗng | Đường dẫn PEM tin cậy thêm, dùng khi có proxy chặn TLS. Thư mục `/ssl` được gắn vào add-on. |
 | `log_level` | `info` | `debug`, `info`, `warn` hoặc `error`. Mức `info` ghi sự kiện kết nối, có thể gồm địa chỉ khách; `warn`/`error` ít chi tiết hơn. |
+| `auto_stop_minutes` | `0` | Tự tạm dừng tunnel sau số phút không có kết nối nào. `0` là tắt. Bật lại bằng nút trong panel. |
 
 `target` được phân giải **bên trong container của add-on**, không phải trên máy
 host. `127.0.0.1:8123` trỏ vào chính container add-on, không phải Home
@@ -91,6 +96,8 @@ phần nhãn phía trước, không đổi tên miền gốc.
 - Dùng mật khẩu mạnh, không dùng lại mật khẩu ở nơi khác.
 - Chỉ gửi URL cho người thật sự cần truy cập.
 - Không coi tên route ngẫu nhiên là bảo mật thay cho mật khẩu.
+- Nếu URL bị lộ, dùng **Đổi URL** trong panel để vô hiệu hóa URL cũ; hoặc tạm
+  dừng tunnel khi không cần truy cập từ xa.
 - Mặc định `random` giữ URL ngoài certificate transparency log. Chọn `@` hoặc tên dễ đoán làm URL dễ bị quét hơn, tuy vẫn cần đăng nhập Home Assistant.
 
 Các điểm cần biết khi chạy sau tunnel:
@@ -115,8 +122,16 @@ Các điểm cần biết khi chạy sau tunnel:
 1. Mở panel **OpenTunnel**.
 2. Bấm **Sao chép** hoặc quét **QR** để lấy URL.
 3. Mở URL trên điện thoại khi đang dùng 4G/5G để kiểm tra truy cập từ ngoài.
-4. Trong ứng dụng Home Assistant Companion, thêm máy chủ với URL
-   `https://<tunnel>.opentunnel.xyz`.
+4. Trong ứng dụng Home Assistant Companion, thêm máy chủ với URL mới.
+
+### Tạm dừng và đổi URL
+
+- Nút **Tạm dừng** ở đầu thẻ địa chỉ công khai sẽ dừng tunnel; URL vẫn hiển thị
+  nhưng không truy cập được. Bấm **Bật tunnel** để dùng lại.
+- Khi `auto_stop_minutes` lớn hơn 0, tunnel tự tạm dừng nếu không có kết nối
+  nào trong khoảng thời gian đó. Lý do tự dừng hiển thị trong panel.
+- Nút **Đổi URL** chỉ hiện khi `route_name` là `random`. URL cũ ngừng hoạt động
+  ngay sau khi xác nhận; người đang dùng URL cũ cần URL mới.
 
 Tunnel chỉ hoạt động khi add-on đang chạy. Nếu dừng add-on, URL ngừng truy cập
 nhưng vẫn được giữ cho lần bật lại.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 - 2026-11-28
+
+- Thêm nút tạm dừng / bật lại tunnel, lưu trạng thái qua lần khởi động.
+- Thêm tùy chọn `auto_stop_minutes` tự tạm dừng khi không có kết nối.
+- Thêm đổi URL ngẫu nhiên có xác nhận để vô hiệu hóa URL cũ.
+- Build trên base Python Alpine 3.24 thay vì Alpine 3.19 đã hết hỗ trợ.
+- Thêm unit test cho helper và smoke test image trong CI.
+
 ## 0.1.0 - 2026-11-28
 
 - Bản đầu tiên của add-on OpenTunnel Remote Access.

@@ -23,3 +23,8 @@ configuration:
   log_level:
     name: Log level
     description: How much detail OpenTunnel writes to the log.
+  auto_stop_minutes:
+    name: Auto pause
+    description: >-
+      Pause the tunnel after this many minutes without any active connection.
+      Use 0 to disable. Resume from the panel.

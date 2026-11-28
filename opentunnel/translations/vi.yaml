@@ -22,3 +22,8 @@ configuration:
   log_level:
     name: Mức nhật ký
     description: Độ chi tiết của nhật ký OpenTunnel.
+  auto_stop_minutes:
+    name: Tự tạm dừng
+    description: >-
+      Tự tạm dừng tunnel sau số phút không có kết nối nào. 0 là tắt. Bật lại
+      bằng nút trong panel.
