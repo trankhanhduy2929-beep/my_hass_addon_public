@@ -1,0 +1,24 @@
+configuration:
+  route_name:
+    name: Tên route
+    description: >-
+      "random" tạo và giữ một tên 16 ký tự ngẫu nhiên, không lộ trong
+      certificate transparency log. '@' dùng thẳng hostname tunnel. Hoặc nhập
+      một nhãn DNS viết thường như "ha".
+  target:
+    name: Máy đích
+    description: >-
+      Dịch vụ nội bộ cần công khai, dạng host:port hoặc port. Với Home Assistant
+      core, giữ homeassistant:8123.
+  api:
+    name: Máy chủ OpenTunnel
+    description: >-
+      Để trống dùng https://opentunnel.xyz. Điền URL máy chủ riêng nếu tự dựng.
+  ca_cert:
+    name: CA tin cậy thêm
+    description: >-
+      Đường dẫn PEM trong /ssl cho proxy chặn TLS hoặc máy chủ tự dựng dùng CA
+      riêng. Để trống nếu không cần.
+  log_level:
+    name: Mức nhật ký
+    description: Độ chi tiết của nhật ký OpenTunnel.

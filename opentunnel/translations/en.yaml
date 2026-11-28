@@ -1,0 +1,25 @@
+configuration:
+  route_name:
+    name: Route name
+    description: >-
+      "random" creates and keeps a random 16-character name that does not
+      appear in certificate transparency logs. '@' uses the tunnel hostname
+      itself. Or enter a lowercase DNS label such as "ha".
+  target:
+    name: Target
+    description: >-
+      The internal service to expose, as host:port or port. Keep
+      homeassistant:8123 for Home Assistant core.
+  api:
+    name: OpenTunnel server
+    description: >-
+      Leave empty for https://opentunnel.xyz, or enter the URL of a
+      self-hosted server.
+  ca_cert:
+    name: Extra trusted CA
+    description: >-
+      PEM file under /ssl for a TLS-inspecting proxy or a self-hosted server
+      with a private CA. Leave empty if not needed.
+  log_level:
+    name: Log level
+    description: How much detail OpenTunnel writes to the log.

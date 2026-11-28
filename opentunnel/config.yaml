@@ -1,0 +1,41 @@
+name: OpenTunnel Remote Access
+version: "0.1.0"
+slug: opentunnel
+description: >-
+  Tạo URL công khai https://…opentunnel.xyz cho Home Assistant bằng OpenTunnel.
+  Add-on chạy OpenTunnel CLI, giữ khóa TLS trên máy bạn và tự kết nối lại khi
+  mạng đổi.
+url: "https://github.com/trankhanhduy2929-beep/my_hass_addon_public"
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+timeout: 30
+backup_exclude:
+  - runtime/*
+  - logs/*
+ingress: true
+ingress_port: 8099
+ingress_entry: /
+panel_icon: mdi:tunnel-outline
+panel_title: OpenTunnel
+panel_admin: true
+watchdog: "http://[HOST]:[PORT:8099]/health"
+host_network: false
+map:
+  - type: ssl
+options:
+  route_name: random
+  target: homeassistant:8123
+  api: ""
+  ca_cert: ""
+  log_level: info
+schema:
+  route_name: str
+  target: str
+  api: str
+  ca_cert: str
+  log_level: list(debug|info|warn|error)
+image: "ghcr.io/trankhanhduy2929-beep/opentunnel"
