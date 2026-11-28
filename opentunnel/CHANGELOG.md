@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 - 2026-11-28
+
+- Bỏ tùy chọn `start_paused`; add-on luôn khởi động ở trạng thái bật.
+- Tạm dừng tunnel chỉ có hiệu lực trong phiên hiện tại, không lưu qua restart.
+- Giữ nguyên audit log, chống CSRF và các security headers của 0.1.2.
+
 ## 0.1.2 - 2026-11-28
 
 - Thêm tùy chọn `start_paused` luôn khởi động ở trạng thái tạm dừng.

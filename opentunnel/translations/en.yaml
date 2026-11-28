@@ -28,9 +28,3 @@ configuration:
     description: >-
       Pause the tunnel after this many minutes without any active connection.
       Use 0 to disable. Resume from the panel.
-  start_paused:
-    name: Start paused
-    description: >-
-      Always start with the tunnel paused after the add-on boots. The public URL
-      stays offline until you press "Resume" in the panel. Recommended to avoid
-      exposing Home Assistant automatically after a reboot.

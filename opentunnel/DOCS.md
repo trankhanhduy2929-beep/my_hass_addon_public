@@ -27,14 +27,14 @@ add-on vẫn tiếp tục chạy.
 | `ca_cert` | rỗng | Tệp PEM trong `/ssl` để tin cậy thêm CA (proxy chặn TLS hoặc máy chủ tự dựng). |
 | `log_level` | `info` | `debug`, `info`, `warn` hoặc `error`. |
 | `auto_stop_minutes` | `0` | Tự tạm dừng tunnel sau số phút không có kết nối. `0` là tắt. |
-| `start_paused` | `false` | Luôn tạm dừng sau mỗi lần add-on khởi động; phải bật tunnel trong panel. |
 
 Sau khi lưu tùy chọn, Home Assistant khởi động lại add-on.
 
 ## Tăng cường bảo mật
 
-- Bật `start_paused: true` để không tự công khai Home Assistant sau reboot.
 - Cân nhắc `auto_stop_minutes: 30` nếu chỉ dùng truy cập từ xa theo lúc.
+- Add-on luôn khởi động ở trạng thái bật; tạm dừng chỉ có hiệu lực trong phiên
+  hiện tại.
 - Panel chỉ nhận request từ Supervisor; thao tác thay đổi trạng thái được ghi
   audit log kèm user Home Assistant khi Supervisor cung cấp.
 - OpenTunnel vẫn dựa vào đăng nhập Home Assistant. Cần lớp xác thực thứ hai thì

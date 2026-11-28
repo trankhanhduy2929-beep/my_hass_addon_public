@@ -1,5 +1,5 @@
 name: OpenTunnel Remote Access
-version: "0.1.2"
+version: "0.1.3"
 slug: opentunnel
 description: >-
   Tạo URL công khai https://…opentunnel.xyz cho Home Assistant bằng OpenTunnel.
@@ -33,7 +33,6 @@ options:
   ca_cert: ""
   log_level: info
   auto_stop_minutes: 0
-  start_paused: false
 schema:
   route_name: str
   target: str
@@ -41,5 +40,4 @@ schema:
   ca_cert: str
   log_level: list(debug|info|warn|error)
   auto_stop_minutes: int(0,1440)
-  start_paused: bool
 image: "ghcr.io/trankhanhduy2929-beep/opentunnel"

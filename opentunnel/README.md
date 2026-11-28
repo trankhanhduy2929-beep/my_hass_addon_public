@@ -22,8 +22,8 @@ OpenTunnel chỉ chuyển tiếp luồng TCP đã mã hóa.
   động.
 - Tự tạm dừng sau số phút không có kết nối (tùy chọn, mặc định tắt).
 - Đổi URL ngẫu nhiên khi URL bị lộ, có xác nhận trước khi đổi.
-- Tùy chọn luôn khởi động ở trạng thái tạm dừng; thao tác từ panel được ghi log
-  kèm người dùng Home Assistant.
+- Tạm dừng trong phiên hiện tại; add-on luôn bật lại tunnel khi khởi động.
+- Thao tác từ panel được ghi audit log kèm người dùng Home Assistant.
 - Hỗ trợ máy chủ OpenTunnel tự dựng qua tùy chọn `api`, và CA riêng cho proxy
   TLS-inspecting qua `ca_cert`.
 
@@ -69,7 +69,6 @@ Khi xong, URL công khai xuất hiện trong panel.
 | `ca_cert` | rỗng | Đường dẫn PEM tin cậy thêm, dùng khi có proxy chặn TLS. Thư mục `/ssl` được gắn vào add-on. |
 | `log_level` | `info` | `debug`, `info`, `warn` hoặc `error`. Mức `info` ghi sự kiện kết nối, có thể gồm địa chỉ khách; `warn`/`error` ít chi tiết hơn. |
 | `auto_stop_minutes` | `0` | Tự tạm dừng tunnel sau số phút không có kết nối nào. `0` là tắt. Bật lại bằng nút trong panel. |
-| `start_paused` | `false` | Luôn tạm dừng tunnel sau mỗi lần add-on khởi động; phải bấm **Bật tunnel** mới mở URL. Nên bật nếu không cần truy cập từ xa liên tục. |
 
 `target` được phân giải **bên trong container của add-on**, không phải trên máy
 host. `127.0.0.1:8123` trỏ vào chính container add-on, không phải Home
@@ -101,8 +100,8 @@ phần nhãn phía trước, không đổi tên miền gốc.
 - Không coi tên route ngẫu nhiên là bảo mật thay cho mật khẩu.
 - Nếu URL bị lộ, dùng **Đổi URL** trong panel để vô hiệu hóa URL cũ; hoặc tạm
   dừng tunnel khi không cần truy cập từ xa.
-- Bật `start_paused: true` nếu muốn add-on không tự công khai sau mỗi lần
-  reboot; tunnel sẽ ở trạng thái tạm dừng cho tới khi bạn bật trong panel.
+- Add-on luôn khởi động ở trạng thái bật; nếu tạm dừng, tunnel sẽ tự bật lại
+  sau khi add-on/Home Assistant khởi động lại.
 - Panel chỉ nhận request từ Supervisor; các thao tác thay đổi trạng thái cần
   header nội bộ và được ghi audit log kèm user Home Assistant (khi có).
 - Nếu cần lớp xác thực thứ hai trước Home Assistant, dùng Cloudflare Access
@@ -135,8 +134,9 @@ Các điểm cần biết khi chạy sau tunnel:
 
 ### Tăng cường bảo mật
 
-- Bật `start_paused` để tunnel luôn tạm dừng sau khi add-on/HA khởi động lại.
 - Đặt `auto_stop_minutes` (ví dụ `30`) nếu chỉ dùng truy cập từ xa theo lúc.
+- Tạm dừng chỉ có hiệu lực trong phiên hiện tại; add-on luôn bật lại khi khởi
+  động.
 - Giữ `route_name: random`; đổi URL ngay nếu URL bị lộ.
 - Bật 2FA, dùng mật khẩu mạnh và không thêm IP add-on vào `trusted_proxies`.
 - Với nhu cầu bảo mật cao, đặt Cloudflare Access hoặc Tailscale trước
