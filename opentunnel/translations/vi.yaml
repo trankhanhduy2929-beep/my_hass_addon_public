@@ -27,3 +27,9 @@ configuration:
     description: >-
       Tự tạm dừng tunnel sau số phút không có kết nối nào. 0 là tắt. Bật lại
       bằng nút trong panel.
+  start_paused:
+    name: Khởi động tạm dừng
+    description: >-
+      Luôn tạm dừng tunnel sau mỗi lần add-on khởi động. Phải bấm "Bật tunnel"
+      trong panel thì URL mới hoạt động. Khuyến nghị bật để tránh tự công khai
+      Home Assistant sau khi reboot.

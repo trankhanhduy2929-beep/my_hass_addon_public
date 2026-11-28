@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 - 2026-11-28
+
+- Thêm tùy chọn `start_paused` luôn khởi động ở trạng thái tạm dừng.
+- Chống CSRF cho các thao tác từ panel bằng header nội bộ.
+- Ghi audit log thao tác kèm user Home Assistant khi có.
+- Siết thêm security headers và ẩn chi tiết phiên bản server.
+- Bổ sung hướng dẫn tăng cường bảo mật và lớp xác thực thứ hai.
+
 ## 0.1.1 - 2026-11-28
 
 - Thêm nút tạm dừng / bật lại tunnel, lưu trạng thái qua lần khởi động.
