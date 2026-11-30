@@ -1,6 +1,6 @@
 # AI Proxy Router cho Home Assistant
 
-**Phiên bản 1.24.0** · Home Assistant OS / Supervised · `amd64`, `aarch64`
+**Phiên bản 1.24.1** · Home Assistant OS / Supervised · `amd64`, `aarch64`
 
 AI Proxy Router gom nhiều nguồn AI vào một API tương thích OpenAI, tự xoay API key, chuyển nguồn khi lỗi và định tuyến riêng cho yêu cầu Text/Vision. Dashboard chạy trong Home Assistant; ứng dụng bên ngoài chỉ gọi API `/v1/*` bằng Proxy Key.
 
@@ -132,6 +132,12 @@ Chỉ bật port này khi client LAN cần gọi trực tiếp. Dashboard và `/
 3. Chờ add-on khởi động lại, mở dashboard và kiểm tra số phiên bản ở góc giao diện.
 4. Kiểm tra `/health`, `/v1/models` và một request chat ngắn.
 5. Nếu có lỗi, xem **Log** của add-on trước khi khôi phục backup.
+
+Bản `1.24.1` sửa điều hướng trên điện thoại/tablet:
+
+- Bottom nav hiện lại trong khoảng màn hình `769–980px`, nơi sidebar đã ẩn.
+- Thêm nút menu trên topbar mở đầy đủ 10 tab, hỗ trợ bàn phím và `Esc`.
+- Giữ nguyên bố cục desktop từ `981px` trở lên.
 
 Bản `1.24.0` tinh gọn trạng thái model trong Nguồn & Key:
 
@@ -1008,6 +1014,12 @@ The dashboard and `/api/*` remain protected by Home Assistant Ingress.
 3. Wait for the add-on to restart, then check the version in the dashboard.
 4. Test `/health`, `/v1/models`, and a short chat request.
 5. If something fails, check the add-on log before restoring the backup.
+
+Version `1.24.1` changes:
+
+- Restored the bottom navigation between `769–980px`, where the desktop sidebar is hidden.
+- Added a topbar menu button with all 10 tabs, keyboard support, and `Esc` to close.
+- Desktop layout from `981px` is unchanged.
 
 Version `1.24.0` changes:
 

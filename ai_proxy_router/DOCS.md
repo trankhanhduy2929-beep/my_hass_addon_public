@@ -1,6 +1,6 @@
 # AI Proxy Router
 
-**Phiên bản 1.24.0** · Home Assistant OS / Supervised · `amd64`, `aarch64`
+**Phiên bản 1.24.1** · Home Assistant OS / Supervised · `amd64`, `aarch64`
 
 AI Proxy Router gom nhiều nguồn AI vào một API tương thích OpenAI, tự xoay API key, chuyển nguồn khi lỗi và định tuyến Text/Vision tự động. Dashboard chỉ mở qua Home Assistant Ingress; ứng dụng bên ngoài gọi `/v1/*` bằng Proxy Key.
 
@@ -99,6 +99,10 @@ Lưu ý:
 - Backup chứa bí mật; hãy mã hóa và không chia sẻ.
 - Chỉ dùng HTTPS khi truy cập từ xa.
 - Giữ `/`, `/api/*`, `/docs`, `/redoc`, `/openapi.json` ngoài Internet.
+
+Từ `1.24.1`:
+
+- Điện thoại/tablet có bottom nav đến `980px` và nút menu đầy đủ trên topbar.
 
 Từ `1.24.0`:
 
@@ -246,6 +250,10 @@ Notes:
 - Backups contain secrets; encrypt and protect them.
 - Use HTTPS for remote access.
 - Keep `/`, `/api/*`, `/docs`, `/redoc`, and `/openapi.json` off the Internet.
+
+From `1.24.1`:
+
+- Phones and tablets keep the bottom nav up to `980px` and get a full topbar navigation menu.
 
 From `1.24.0`:
 
