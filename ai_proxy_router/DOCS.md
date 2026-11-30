@@ -1,6 +1,6 @@
 # AI Proxy Router
 
-**Phiên bản 1.25.0** · Home Assistant OS / Supervised · `amd64`, `aarch64`
+**Phiên bản 1.26.0** · Home Assistant OS / Supervised · `amd64`, `aarch64`
 
 AI Proxy Router gom nhiều nguồn AI vào một API tương thích OpenAI, tự xoay API key, chuyển nguồn khi lỗi và định tuyến Text/Vision tự động. Dashboard chỉ mở qua Home Assistant Ingress; ứng dụng bên ngoài gọi `/v1/*` bằng Proxy Key.
 
@@ -101,6 +101,12 @@ Lưu ý:
 - Backup chứa bí mật; hãy mã hóa và không chia sẻ.
 - Chỉ dùng HTTPS khi truy cập từ xa.
 - Giữ `/`, `/api/*`, `/docs`, `/redoc`, `/openapi.json` ngoài Internet.
+
+Từ `1.26.0`:
+
+- Tự thử lại model hết quota theo chu kỳ, mặc định 30 phút; có nút **Thử lại** trong danh sách model.
+- Chỉ chat probe thành công mới xóa lỗi quota; `/models` thành công không còn xóa nhầm.
+- **So sánh model** trong Test AI chạy 2–5 model song song, tắt cache/Token Saver, hiện latency/cost/tokens/error.
 
 Từ `1.25.0`:
 
@@ -259,6 +265,12 @@ Notes:
 - Backups contain secrets; encrypt and protect them.
 - Use HTTPS for remote access.
 - Keep `/`, `/api/*`, `/docs`, `/redoc`, and `/openapi.json` off the Internet.
+
+From `1.26.0`:
+
+- Quota-exhausted models retry automatically every 30 minutes by default, with a manual **Retry** button in the model list.
+- Only a successful chat probe clears quota errors; successful `/models` checks no longer clear them.
+- **Compare models** in Test AI runs 2–5 models in parallel with cache and Token Saver off, showing latency, cost, tokens, and errors.
 
 From `1.25.0`:
 

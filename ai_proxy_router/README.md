@@ -1,6 +1,6 @@
 # AI Proxy Router cho Home Assistant
 
-**Phiên bản 1.25.0** · Home Assistant OS / Supervised · `amd64`, `aarch64`
+**Phiên bản 1.26.0** · Home Assistant OS / Supervised · `amd64`, `aarch64`
 
 AI Proxy Router gom nhiều nguồn AI vào một API tương thích OpenAI, tự xoay API key, chuyển nguồn khi lỗi và định tuyến riêng cho yêu cầu Text/Vision. Dashboard chạy trong Home Assistant; ứng dụng bên ngoài chỉ gọi API `/v1/*` bằng Proxy Key.
 
@@ -74,6 +74,8 @@ Tính năng chính:
 - Structured Output dạng JSON Object/JSON Schema, có kiểm tra và failover khi output sai schema.
 - Model `auto-ai` tự chọn nguồn Text/Vision còn hoạt động; thêm alias `auto-fast`, `auto-smart`, `auto-cheap`, `auto-free`, `auto-vision`.
 - Tự dò model từ một API key; tự đồng bộ model mỗi 6 giờ.
+- Tự phục hồi model hết quota theo chu kỳ, kèm nút **Thử lại** thủ công.
+- **So sánh model** 2–5 model song song trong Test AI.
 - Token Saver gồm RTK, Headroom, Caveman và Ponytail.
 - Cache phản hồi opt-in theo Proxy Key, TTL cấu hình được, cách ly dữ liệu giữa các key.
 - Proxy Key theo từng ứng dụng, có hạn mức, rate limit, ngày hết hạn và trạng thái bật/tắt.
@@ -135,6 +137,13 @@ Chỉ bật port này khi client LAN cần gọi trực tiếp. Dashboard và `/
 4. Kiểm tra `/health`, `/v1/models` và một request chat ngắn.
 5. Nếu có lỗi, xem **Log** của add-on trước khi khôi phục backup.
 
+Bản `1.26.0` thêm tự phục hồi quota và so sánh model:
+
+- Tự thử lại model hết quota theo chu kỳ (mặc định 30 phút) và nút **Thử lại** ngay trong danh sách model.
+- Chỉ chat probe thành công mới xóa lỗi quota; kiểm tra `/models` không còn xóa nhầm trạng thái hết quota.
+- Card **So sánh model** trong Test AI: chọn 2–5 model, chạy song song cùng prompt, tắt cache và Token Saver, hiện độ trễ/chi phí/token/lỗi.
+- So sánh dùng Proxy Key và quota provider; cost của alias có thể chỉ là ước tính.
+
 Bản `1.25.0` thêm tối ưu chi phí và định tuyến linh hoạt:
 
 - Cache phản hồi opt-in theo Proxy Key, TTL cấu hình, cách ly dữ liệu và header `X-AI-Proxy-Cache`.
@@ -191,7 +200,7 @@ Nếu bước 4 báo lỗi, xử lý theo mục [Xử lý sự cố](#16-xử-l�
 | **Usage** | Token, chi phí ước tính, tỉ trọng provider, request gần đây |
 | **Quota** | Hạn mức còn lại của nguồn và Proxy Key |
 | **Token Saver** | Bật/tắt RTK, Headroom, Caveman, Ponytail |
-| **Test AI** | Chat, Vision, Tool Calling và JSON Schema test |
+| **Test AI** | Chat, Vision, so sánh model, Tool Calling và JSON Schema test |
 | **Voice** | Kiểm tra STT/TTS bằng Proxy Key |
 | **CLI Tools** | Snippet cURL, Python SDK, biến môi trường và CLI |
 | **Hệ thống** | Cài đặt, backup/restore, Telegram, log, debug bundle |
@@ -984,6 +993,8 @@ Main features:
 - JSON Object/JSON Schema structured output with validation and failover.
 - `auto-ai` model selection based on healthy Text/Vision sources; aliases `auto-fast`, `auto-smart`, `auto-cheap`, `auto-free`, and `auto-vision`.
 - Automatic model discovery and six-hour model sync.
+- Scheduled recovery for quota-exhausted models plus manual **Retry**.
+- **Compare models** across 2–5 models in parallel in Test AI.
 - Token Saver: RTK, Headroom, Caveman, and Ponytail.
 - Opt-in response cache per Proxy Key with configurable TTL and per-key isolation.
 - Per-app Proxy Keys with budgets, rate limits, expiration, and enable/disable controls.
@@ -1041,6 +1052,13 @@ The dashboard and `/api/*` remain protected by Home Assistant Ingress.
 4. Test `/health`, `/v1/models`, and a short chat request.
 5. If something fails, check the add-on log before restoring the backup.
 
+Version `1.26.0` changes:
+
+- Quota-exhausted models are retried automatically (30-minute default) with a manual **Retry** button in the model list.
+- Only a successful chat probe clears quota errors; successful `/models` checks no longer clear them.
+- New **Compare models** card in Test AI: run one prompt across 2–5 models in parallel with cache and Token Saver off, showing latency, cost, tokens, and errors.
+- Comparison uses a Proxy Key and provider quota; alias costs may be approximate.
+
 Version `1.25.0` changes:
 
 - Opt-in response cache per Proxy Key with configurable TTL, per-key isolation, and `X-AI-Proxy-Cache` headers.
@@ -1097,7 +1115,7 @@ If step 4 fails, use [Troubleshooting](#16-troubleshooting) before exposing the 
 | **Usage** | Tokens, estimated cost, provider mix, recent requests |
 | **Quota** | Remaining source and Proxy Key budgets |
 | **Token Saver** | RTK, Headroom, Caveman, Ponytail controls |
-| **Test AI** | Chat, Vision, Tool Calling, and JSON Schema tests |
+| **Test AI** | Chat, Vision, model comparison, Tool Calling, and JSON Schema tests |
 | **Voice** | STT/TTS checks with a Proxy Key |
 | **CLI Tools** | cURL, Python SDK, environment, and CLI snippets |
 | **System** | Settings, backup/restore, Telegram, logs, diagnostics |
