@@ -1,6 +1,6 @@
 # AI Proxy Router
 
-**Phiên bản 1.24.1** · Home Assistant OS / Supervised · `amd64`, `aarch64`
+**Phiên bản 1.25.0** · Home Assistant OS / Supervised · `amd64`, `aarch64`
 
 AI Proxy Router gom nhiều nguồn AI vào một API tương thích OpenAI, tự xoay API key, chuyển nguồn khi lỗi và định tuyến Text/Vision tự động. Dashboard chỉ mở qua Home Assistant Ingress; ứng dụng bên ngoài gọi `/v1/*` bằng Proxy Key.
 
@@ -93,12 +93,19 @@ Lưu ý:
 ### 4. Proxy Key và bảo mật
 
 - Tạo Proxy Key riêng cho từng ứng dụng.
+- Bật **Cache phản hồi** cho từng key nếu muốn tiết kiệm quota; TTL ở **Token Saver**.
+- Bỏ qua cache bằng `X-AI-Proxy-Cache: bypass` hoặc `Cache-Control: no-store`.
 - Không đưa API key gốc của provider cho ứng dụng bên ngoài.
 - Đặt hạn mức, rate limit và ngày hết hạn.
 - Tạo lại key ngay nếu bị lộ.
 - Backup chứa bí mật; hãy mã hóa và không chia sẻ.
 - Chỉ dùng HTTPS khi truy cập từ xa.
 - Giữ `/`, `/api/*`, `/docs`, `/redoc`, `/openapi.json` ngoài Internet.
+
+Từ `1.25.0`:
+
+- Thêm cache phản hồi opt-in theo Proxy Key, TTL cấu hình được và header `X-AI-Proxy-Cache`.
+- Thêm alias `auto-fast`, `auto-smart`, `auto-cheap`, `auto-free`, `auto-vision` bên cạnh `auto-ai`.
 
 Từ `1.24.1`:
 
@@ -244,12 +251,19 @@ Notes:
 ### 4. Proxy Keys and security
 
 - Create a separate Proxy Key for each app.
+- Enable **Response cache** per key to save quota; set TTL under **Token Saver**.
+- Bypass cache with `X-AI-Proxy-Cache: bypass` or `Cache-Control: no-store`.
 - Never give provider API keys to external apps.
 - Set budgets, rate limits, and expiration dates.
 - Regenerate a key immediately if it leaks.
 - Backups contain secrets; encrypt and protect them.
 - Use HTTPS for remote access.
 - Keep `/`, `/api/*`, `/docs`, `/redoc`, and `/openapi.json` off the Internet.
+
+From `1.25.0`:
+
+- Opt-in response cache per Proxy Key with configurable TTL and `X-AI-Proxy-Cache` headers.
+- Added `auto-fast`, `auto-smart`, `auto-cheap`, `auto-free`, and `auto-vision` aliases alongside `auto-ai`.
 
 From `1.24.1`:
 

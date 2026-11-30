@@ -1,6 +1,6 @@
 # AI Proxy Router cho Home Assistant
 
-**Phiên bản 1.24.1** · Home Assistant OS / Supervised · `amd64`, `aarch64`
+**Phiên bản 1.25.0** · Home Assistant OS / Supervised · `amd64`, `aarch64`
 
 AI Proxy Router gom nhiều nguồn AI vào một API tương thích OpenAI, tự xoay API key, chuyển nguồn khi lỗi và định tuyến riêng cho yêu cầu Text/Vision. Dashboard chạy trong Home Assistant; ứng dụng bên ngoài chỉ gọi API `/v1/*` bằng Proxy Key.
 
@@ -60,8 +60,9 @@ Các trường hợp sử dụng phổ biến:
 |---|---|
 | Một Base URL cho nhiều ứng dụng | Tạo Proxy Key riêng cho từng ứng dụng, dùng chung `/v1` |
 | Tiết kiệm chi phí | Ưu tiên nguồn free ở trên, nguồn trả phí ở dưới |
-| Dùng model tự động | Chọn model `auto-ai` |
+| Dùng model tự động | Chọn `auto-ai`, `auto-fast`, `auto-smart`, `auto-cheap`, `auto-free` hoặc `auto-vision` |
 | Dùng ảnh | Gửi nội dung Vision; router tự chọn nguồn hỗ trợ ảnh |
+| Tiết kiệm quota | Bật cache phản hồi cho từng Proxy Key |
 | Dùng từ xa | Cloudflare Tunnel hoặc reverse proxy HTTPS, chỉ public `/v1/*` |
 | Kiểm soát ngân sách | Đặt hạn mức cho nguồn và Proxy Key |
 | Giảm token | Bật Token Saver |
@@ -71,9 +72,10 @@ Tính năng chính:
 - `/v1/models`, `/v1/chat/completions`, `/v1/responses`, `/v1/audio/transcriptions`, `/v1/audio/speech`.
 - SSE streaming, function tools, `tool_choice`, `parallel_tool_calls`, `function_call_output`.
 - Structured Output dạng JSON Object/JSON Schema, có kiểm tra và failover khi output sai schema.
-- Model `auto-ai` tự chọn nguồn Text/Vision còn hoạt động.
+- Model `auto-ai` tự chọn nguồn Text/Vision còn hoạt động; thêm alias `auto-fast`, `auto-smart`, `auto-cheap`, `auto-free`, `auto-vision`.
 - Tự dò model từ một API key; tự đồng bộ model mỗi 6 giờ.
 - Token Saver gồm RTK, Headroom, Caveman và Ponytail.
+- Cache phản hồi opt-in theo Proxy Key, TTL cấu hình được, cách ly dữ liệu giữa các key.
 - Proxy Key theo từng ứng dụng, có hạn mức, rate limit, ngày hết hạn và trạng thái bật/tắt.
 - Dashboard song ngữ Việt/Anh, tối ưu cho desktop và điện thoại.
 - Thống kê token/chi phí, kiểm tra nguồn, Telegram, backup/restore và debug bundle đã che bí mật.
@@ -132,6 +134,13 @@ Chỉ bật port này khi client LAN cần gọi trực tiếp. Dashboard và `/
 3. Chờ add-on khởi động lại, mở dashboard và kiểm tra số phiên bản ở góc giao diện.
 4. Kiểm tra `/health`, `/v1/models` và một request chat ngắn.
 5. Nếu có lỗi, xem **Log** của add-on trước khi khôi phục backup.
+
+Bản `1.25.0` thêm tối ưu chi phí và định tuyến linh hoạt:
+
+- Cache phản hồi opt-in theo Proxy Key, TTL cấu hình, cách ly dữ liệu và header `X-AI-Proxy-Cache`.
+- Alias `auto-fast`, `auto-smart`, `auto-cheap`, `auto-free`, `auto-vision` bên cạnh `auto-ai`.
+- Nút bật cache riêng cho từng Proxy Key; thống kê hit/entry trong Token Saver.
+- Đã kiểm tra cache MISS/HIT/BYPASS, cách ly key, bypass header và thứ tự alias.
 
 Bản `1.24.1` sửa điều hướng trên điện thoại/tablet:
 
@@ -234,7 +243,10 @@ Bạn có thể:
 - tắt tạm một key mà không xóa;
 - hiện lại key khi cần;
 - tạo lại key nếu nghi ngờ bị lộ;
+- bật/tắt cache phản hồi riêng cho key bằng nút cache trong bảng;
 - xóa key không còn dùng.
+
+**Cache phản hồi** chỉ dùng cho request chat/responses thành công, không stream và không có tools. Cache được cách ly theo từng Proxy Key; TTL đặt ở **Token Saver → Cache phản hồi**. Bỏ qua một request bằng `X-AI-Proxy-Cache: bypass` hoặc `Cache-Control: no-store`; response trả header `X-AI-Proxy-Cache: HIT|MISS|BYPASS`.
 
 Nếu ứng dụng báo `401`, kiểm tra header:
 
@@ -507,6 +519,19 @@ Mọi endpoint `/v1/*` đều yêu cầu:
 ```http
 Authorization: Bearer sk-proxy-YOUR_KEY
 ```
+
+#### Model alias
+
+| Alias | Cách chọn |
+|---|---|
+| `auto-ai` | Chính sách định tuyến hiện tại, ưu tiên nguồn khỏe |
+| `auto-fast` | Latency gần nhất thấp nhất |
+| `auto-smart` | Ưu tiên model mạnh theo heuristic tên/model |
+| `auto-cheap` | Chi phí ước tính thấp nhất |
+| `auto-free` | Ưu tiên provider free-tier, model `:free`, sau đó giá thấp |
+| `auto-vision` | Bắt buộc nguồn hỗ trợ Vision |
+
+Alias chỉ là tên ổn định cho client; response vẫn ghi model đã yêu cầu và nhật ký ghi `alias ➔ model thật`. `auto-free` là ưu tiên, không đảm bảo mọi model đều miễn phí.
 
 #### Chat cơ bản
 
@@ -957,9 +982,10 @@ Main features:
 - `/v1/models`, `/v1/chat/completions`, `/v1/responses`, `/v1/audio/transcriptions`, `/v1/audio/speech`.
 - SSE streaming, function tools, `tool_choice`, `parallel_tool_calls`, and `function_call_output`.
 - JSON Object/JSON Schema structured output with validation and failover.
-- `auto-ai` model selection based on healthy Text/Vision sources.
+- `auto-ai` model selection based on healthy Text/Vision sources; aliases `auto-fast`, `auto-smart`, `auto-cheap`, `auto-free`, and `auto-vision`.
 - Automatic model discovery and six-hour model sync.
 - Token Saver: RTK, Headroom, Caveman, and Ponytail.
+- Opt-in response cache per Proxy Key with configurable TTL and per-key isolation.
 - Per-app Proxy Keys with budgets, rate limits, expiration, and enable/disable controls.
 - Token/cost statistics, provider checks, Telegram alerts, backup/restore, and masked diagnostics.
 - Vietnamese/English dashboard for desktop and mobile.
@@ -1014,6 +1040,13 @@ The dashboard and `/api/*` remain protected by Home Assistant Ingress.
 3. Wait for the add-on to restart, then check the version in the dashboard.
 4. Test `/health`, `/v1/models`, and a short chat request.
 5. If something fails, check the add-on log before restoring the backup.
+
+Version `1.25.0` changes:
+
+- Opt-in response cache per Proxy Key with configurable TTL, per-key isolation, and `X-AI-Proxy-Cache` headers.
+- Added `auto-fast`, `auto-smart`, `auto-cheap`, `auto-free`, and `auto-vision` routing aliases.
+- Per-key cache toggle and hit/entry stats in Token Saver.
+- Cache MISS/HIT/BYPASS, key isolation, bypass header, and alias ordering are tested.
 
 Version `1.24.1` changes:
 
@@ -1101,7 +1134,9 @@ Notes:
 4. Create the key.
 5. Copy the `sk-proxy-...` value into the app.
 
-You can disable, reveal, regenerate, or delete each key.
+You can disable, reveal, regenerate, delete, or cache each key.
+
+**Response cache** applies only to successful non-streaming chat/responses requests without tools. Data is isolated per Proxy Key; set TTL under **Token Saver → Response cache**. Bypass one request with `X-AI-Proxy-Cache: bypass` or `Cache-Control: no-store`; responses return `X-AI-Proxy-Cache: HIT|MISS|BYPASS`.
 
 Use this header:
 
@@ -1315,6 +1350,19 @@ All `/v1/*` endpoints require:
 ```http
 Authorization: Bearer sk-proxy-YOUR_KEY
 ```
+
+Model aliases:
+
+| Alias | Selection |
+|---|---|
+| `auto-ai` | Current routing policy, healthy sources first |
+| `auto-fast` | Lowest recent latency |
+| `auto-smart` | Strongest model by name/model heuristic |
+| `auto-cheap` | Lowest estimated cost |
+| `auto-free` | Free-tier provider or `:free` model first, then lowest cost |
+| `auto-vision` | Vision-capable sources only |
+
+Aliases are stable client-facing names; the response keeps the requested alias and logs show `alias ➔ actual model`. `auto-free` is a preference, not a guarantee that every model is free.
 
 Basic chat:
 
