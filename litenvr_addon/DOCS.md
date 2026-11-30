@@ -318,6 +318,7 @@ chính LiteNVR tạo). Add-on không kèm OAuth client; bạn tự tạo trong G
 | `401 invalid_grant` | Refresh token bị thu hồi/đổi mật khẩu Google; ngắt kết nối rồi kết nối lại. |
 | `403` quota/rate limit | Drive đầy hoặc tải quá nhanh; kiểm tra dung lượng, giảm tốc độ tải lên, chờ rồi thử lại. |
 | Đã kết nối nhưng không thấy file | Kiểm tra camera có **Nơi lưu** là Drive/Cả hai, mục camera trong cấu hình Drive, và bấm **Tải lên ngay**. |
+| File báo lỗi tải lên | LiteNVR tự đưa lại hàng đợi sau ~30 phút (backoff tối đa 6 giờ/lần). Có thể bấm **🔁 Thử lại file lỗi** để thử ngay. |
 
 ### Bảo mật Google Drive
 

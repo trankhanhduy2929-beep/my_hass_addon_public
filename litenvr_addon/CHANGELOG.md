@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.31
+
+- **Tự động thử lại file Drive lỗi**: sau 5 lần lỗi, file được đưa lại hàng đợi sau
+  khoảng 30 phút; nếu tiếp tục lỗi, backoff tăng dần tối đa 6 giờ/lần. Nút thử lại
+  thủ công vẫn dùng được và reset backoff.
+- **Hiển thị thời điểm tự thử lại** trong danh sách file gần đây; log ghi số file
+  được tự đưa lại hàng đợi.
+- Ghim image LiteNVR `f4a835f` cho bản phát hành này.
+
 ## 1.9.30
 
 - **Push ntfy miễn phí**: bật trong **Thông báo**, nhập server (mặc định
