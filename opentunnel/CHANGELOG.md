@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 - 2026-12-01
+
+- Thêm `extra_routes` để mở nhiều add-on/dịch vụ dưới cùng một tunnel; một
+  chứng chỉ wildcard bao phủ tất cả route.
+- Mỗi route có URL riêng dạng `https://<route>.<tunnel>.opentunnel.xyz` và
+  được hiển thị trong panel.
+- Lớp bảo vệ HAProxy tạo frontend riêng cho từng route nhưng dùng chung bảng
+  giới hạn request theo IP.
+- Tăng mặc định `rate_limit_per_minute` lên 600 cho nhiều dịch vụ.
+- Thêm kiểm thử route phụ, cấu hình nhiều frontend/backend và smoke test
+  HAProxy định tuyến hai route.
+
 ## 0.2.0 - 2026-11-28
 
 - Thêm lớp bảo vệ tùy chọn `protect` dùng HAProxy trên loopback và PROXY

@@ -1,10 +1,10 @@
 name: OpenTunnel Remote Access
-version: "0.2.0"
+version: "0.3.0"
 slug: opentunnel
 description: >-
-  Tạo URL công khai https://…opentunnel.xyz cho Home Assistant bằng OpenTunnel.
-  Add-on chạy OpenTunnel CLI, giữ khóa TLS trên máy bạn và tự kết nối lại khi
-  mạng đổi.
+  Tạo URL HTTPS công khai https://…opentunnel.xyz cho Home Assistant và các
+  add-on khác bằng OpenTunnel. Add-on chạy OpenTunnel CLI, giữ khóa TLS trên
+  máy bạn và tự kết nối lại khi mạng đổi.
 url: "https://github.com/trankhanhduy2929-beep/my_hass_addon_public"
 arch:
   - amd64
@@ -34,7 +34,8 @@ options:
   log_level: info
   auto_stop_minutes: 0
   protect: false
-  rate_limit_per_minute: 300
+  rate_limit_per_minute: 600
+  extra_routes: []
 schema:
   route_name: str
   target: str
@@ -44,4 +45,6 @@ schema:
   auto_stop_minutes: int(0,1440)
   protect: bool
   rate_limit_per_minute: int(0,10000)
+  extra_routes:
+    - str
 image: "ghcr.io/trankhanhduy2929-beep/opentunnel"

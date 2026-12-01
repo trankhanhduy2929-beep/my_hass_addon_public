@@ -38,5 +38,12 @@ configuration:
     name: Requests per minute
     description: >-
       Maximum requests in 60 seconds per IP address when the protection layer
-      is enabled. Use 0 for no limit. Shared (NAT) addresses may need a higher
-      value.
+      is enabled. Use 0 for no limit. The limit is shared by all routes; shared
+      (NAT) addresses or multiple services may need a higher value.
+  extra_routes:
+    name: Extra routes
+    description: >-
+      Expose more services/add-ons, one route=host:port per line, for example
+      zigbee=zigbee2mqtt:8080. One wildcard certificate covers every route.
+      The target must be reachable from the add-on container and should have
+      its own authentication.

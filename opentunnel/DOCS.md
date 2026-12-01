@@ -28,9 +28,28 @@ add-on vẫn tiếp tục chạy.
 | `log_level` | `info` | `debug`, `info`, `warn` hoặc `error`. |
 | `auto_stop_minutes` | `0` | Tự tạm dừng tunnel sau số phút không có kết nối. `0` là tắt. |
 | `protect` | `false` | Bật HAProxy nội bộ: giới hạn request theo IP, bỏ header giả và chuyển IP thật tới Home Assistant. Không phải lớp chống DDoS toàn diện. |
-| `rate_limit_per_minute` | `300` | Số request tối đa trong 60 giây cho mỗi IP khi `protect: true`. `0` là không giới hạn. Tăng nếu nhiều người dùng chung IP. |
+| `rate_limit_per_minute` | `600` | Số request tối đa trong 60 giây cho mỗi IP khi `protect: true`. Giới hạn dùng chung cho mọi route. `0` là không giới hạn. Tăng nếu nhiều người dùng chung IP hoặc mở nhiều dịch vụ. |
+| `extra_routes` | `[]` | Danh sách route phụ dạng `route=host:port`, ví dụ `zigbee=zigbee2mqtt:8080`. Một chứng chỉ wildcard bao phủ tất cả route. Tối đa 128 route gồm route chính. |
 
 Sau khi lưu tùy chọn, Home Assistant khởi động lại add-on.
+
+## Mở thêm add-on/dịch vụ
+
+Một tunnel có chứng chỉ wildcard cho `<tunnel>.opentunnel.xyz`; thêm route con
+trong `extra_routes` để mở nhiều dịch vụ:
+
+```yaml
+extra_routes:
+  - zigbee=zigbee2mqtt:8080
+  - nodered=homeassistant:1880
+```
+
+Tạo ra `https://zigbee.<tunnel>.opentunnel.xyz` và
+`https://nodered.<tunnel>.opentunnel.xyz`. Đích phải truy cập được từ container
+add-on; add-on chỉ có Ingress có thể không mở cổng riêng. Mỗi dịch vụ vẫn cần
+xác thực riêng. Khi bật `protect`, mọi route dùng chung bảng giới hạn request
+theo IP. Panel hiển thị danh sách route phụ và URL tương ứng sau khi tunnel có
+chứng chỉ.
 
 ## Tăng cường bảo mật
 

@@ -22,6 +22,8 @@ OpenTunnel chỉ chuyển tiếp luồng TCP đã mã hóa.
 - Tự tạm dừng sau số phút không có kết nối (tùy chọn, mặc định tắt).
 - Lớp bảo vệ tùy chọn bằng HAProxy: giới hạn request theo IP, loại bỏ header
   giả và chuyển IP thật của khách tới Home Assistant.
+- Mở thêm nhiều dịch vụ/add-on qua các route phụ dưới cùng một tunnel; một
+  chứng chỉ wildcard bao phủ tất cả route.
 - Đổi URL ngẫu nhiên khi URL bị lộ, có xác nhận trước khi đổi.
 - Thao tác từ panel được ghi audit log kèm người dùng Home Assistant.
 - Hỗ trợ máy chủ OpenTunnel tự dựng qua tùy chọn `api`, và CA riêng cho proxy
@@ -70,7 +72,8 @@ Khi xong, URL công khai xuất hiện trong panel.
 | `log_level` | `info` | `debug`, `info`, `warn` hoặc `error`. Mức `info` ghi sự kiện kết nối, có thể gồm địa chỉ khách; `warn`/`error` ít chi tiết hơn. |
 | `auto_stop_minutes` | `0` | Tự tạm dừng tunnel sau số phút không có kết nối nào. `0` là tắt. Bật lại bằng nút trong panel. |
 | `protect` | `false` | Bật lớp HAProxy nội bộ: giới hạn request theo IP, bỏ header `Forwarded`/`X-Forwarded-*` do khách gửi và đặt lại IP thật. Nên bật khi URL công khai. |
-| `rate_limit_per_minute` | `300` | Số request tối đa trong 60 giây cho mỗi IP khi `protect: true`. `0` là không giới hạn. Tăng nếu nhiều người dùng chung một IP (NAT). |
+| `rate_limit_per_minute` | `600` | Số request tối đa trong 60 giây cho mỗi IP khi `protect: true`. Giới hạn dùng chung cho mọi route. `0` là không giới hạn. Tăng nếu nhiều người dùng chung một IP (NAT) hoặc mở nhiều dịch vụ. |
+| `extra_routes` | `[]` | Danh sách route phụ, mỗi dòng dạng `route=host:port`, ví dụ `zigbee=zigbee2mqtt:8080`. Dùng một nhãn DNS viết thường; không dùng `random` hoặc `@`. Tối đa 128 route gồm route chính. |
 
 `target` được phân giải **bên trong container của add-on**, không phải trên máy
 host. `127.0.0.1:8123` trỏ vào chính container add-on, không phải Home
@@ -83,6 +86,31 @@ tắt SSL nội bộ khi đi qua add-on này.
 
 Sau khi đổi tùy chọn, Home Assistant sẽ khởi động lại add-on. Route được ghi lại
 từ tùy chọn mỗi lần khởi động; không sửa trực tiếp tệp TOML trong `/data`.
+
+### Mở thêm add-on/dịch vụ
+
+Mỗi tunnel có một chứng chỉ wildcard cho `<tunnel>.opentunnel.xyz`, nên có thể
+gắn nhiều route con mà không cần cấp chứng chỉ riêng cho từng add-on:
+
+```yaml
+extra_routes:
+  - zigbee=zigbee2mqtt:8080
+  - nodered=homeassistant:1880
+```
+
+Các URL sẽ có dạng:
+
+- `https://zigbee.<tunnel>.opentunnel.xyz`
+- `https://nodered.<tunnel>.opentunnel.xyz`
+
+`host:port` phải là địa chỉ dịch vụ truy cập được **từ container của add-on
+OpenTunnel**. Với add-on khác, dùng hostname/port dịch vụ của add-on đó; không
+dùng `127.0.0.1` cho dịch vụ nằm ngoài container này. Add-on chỉ có Ingress
+không nhất thiết mở cổng riêng; khi đó nên dùng giao diện Home Assistant đã có
+thay vì tạo route trực tiếp.
+
+Route phụ dùng chung tunnel, chứng chỉ và (nếu bật) lớp bảo vệ. Hãy bảo đảm
+từng dịch vụ có xác thực riêng; nhiều add-on không có đăng nhập.
 
 ### Đổi tên miền công khai
 
@@ -232,7 +260,7 @@ Add-on OpenTunnel trên máy HA
     │ kết thúc TLS, chuyển tiếp HTTP/WebSocket đã giải mã
     ▼
 HAProxy nội bộ (tùy chọn, protect: true)
-    │ loopback + PROXY protocol, giới hạn request theo IP
+    │ mỗi route một frontend, loopback + PROXY protocol
     ▼
 Home Assistant core — homeassistant:8123
 ```
@@ -240,8 +268,9 @@ Home Assistant core — homeassistant:8123
 Add-on gồm các phần:
 
 - `opentunnel serve` chạy nền, giữ tunnel và áp dụng route.
-- HAProxy tùy chọn trên loopback khi `protect: true`; chỉ nhận kết nối có
-  PROXY protocol từ OpenTunnel.
+- HAProxy tùy chọn trên loopback khi `protect: true`; mỗi route có frontend
+  riêng, chỉ nhận kết nối có PROXY protocol từ OpenTunnel và dùng chung bảng
+  giới hạn request.
 - Một HTTP server nhỏ phục vụ panel Ingress và API trạng thái.
 
 Tiến trình Python quản lý vòng đời: lần đầu chạy `opentunnel up` để tạo định

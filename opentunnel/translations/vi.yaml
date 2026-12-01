@@ -37,4 +37,12 @@ configuration:
     name: Giới hạn request mỗi phút
     description: >-
       Số request tối đa trong 60 giây cho mỗi địa chỉ IP khi bật Lớp bảo vệ.
-      0 là không giới hạn. IP dùng chung (NAT) có thể cần tăng giá trị này.
+      0 là không giới hạn. Giới hạn dùng chung cho mọi route; IP dùng chung
+      (NAT) hoặc mở nhiều dịch vụ có thể cần tăng giá trị này.
+  extra_routes:
+    name: Route phụ
+    description: >-
+      Mở thêm dịch vụ/add-on, mỗi dòng dạng route=host:port, ví dụ
+      zigbee=zigbee2mqtt:8080. Một chứng chỉ wildcard của tunnel bao phủ tất cả
+      route. Dịch vụ đích phải truy cập được từ container add-on và nên có
+      xác thực riêng.
