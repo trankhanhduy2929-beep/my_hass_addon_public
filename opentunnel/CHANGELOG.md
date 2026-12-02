@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2 - 2026-12-02
+
+- Ghi mã thoát và tên tín hiệu khi CLI dừng, thay vì chỉ dòng tiến trình cuối.
+- Tự chạy curl từ bên trong container sau lỗi tạo tunnel, ghi DNS/IP, mã HTTP,
+  thời gian kết nối/TLS để phân biệt lỗi mạng container với lỗi CLI.
+- Không thay đổi cấu hình hay luồng tạo tunnel hiện tại.
+
 ## 0.3.0 - 2026-12-01
 
 - Thêm `extra_routes` để mở nhiều add-on/dịch vụ dưới cùng một tunnel; một

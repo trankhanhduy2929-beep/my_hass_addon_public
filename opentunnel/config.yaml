@@ -1,5 +1,5 @@
 name: OpenTunnel Remote Access
-version: "0.3.0"
+version: "0.3.2"
 slug: opentunnel
 description: >-
   Tạo URL HTTPS công khai https://…opentunnel.xyz cho Home Assistant và các
