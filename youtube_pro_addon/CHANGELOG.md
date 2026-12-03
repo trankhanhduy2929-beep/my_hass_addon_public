@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.21.1 - 2026-12-02
+
+- **Ưu tiên nội dung Việt Nam** cho Radio Browser & Podcast.
+- Radio: khám phá thêm 2 mục đầu **Việt Nam · Nghe nhiều** và **Việt Nam · Được bình chọn** (lọc `countrycode=VN`, bổ sung `language=vietnamese`), rồi mới tới mục quốc tế; tìm kiếm ghép kết quả VN (theo quốc gia và ngôn ngữ) lên trước kết quả toàn cầu, khử trùng lặp. Chip tìm nhanh đổi sang V-Pop, bolero, nhạc vàng, tin tức, radio việt trước.
+- Podcast: tìm trên iTunes storefront Việt Nam trước, sau đó storefront mặc định; xếp show có `country=VNM` hoặc tiêu đề/kênh có dấu tiếng Việt lên trước. Chip VN-first (Have A Sip, Tri Kỷ Cảm Xúc, Kinh tế vĩ mô, Tâm sự của người trẻ); trạng thái mặc định “Podcast Việt nổi bật”.
+- Kiểm thử: pytest **195 passed, 1 skipped** (thêm test radio VN-first cho search/discovery, podcast VN-first; cập nhật mock discovery 4 mục). Live: discovery trả 2 mục VN (25 đài/mục) trước 2 mục quốc tế; podcast “podcast” trả Vui vẻ/Vân Anh/Hêu/Mắt Trí Tuệ trước; “Kinh tế vĩ mô” ra podcast Việt.
+
 ## 5.21.0 - 2026-12-02
 
 - **Thêm menu Radio & Podcast** với hai tab con **Radio Browser** và **Podcast**, không cần đăng nhập hay API key.
