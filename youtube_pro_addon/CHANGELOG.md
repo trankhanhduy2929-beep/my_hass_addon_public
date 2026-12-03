@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.22.1 - 2026-12-02
+
+- **Sửa YouTube chỉ phát tối đa 360p**: format selector của chiến lược `visionos` chỉ yêu cầu progressive MP4 (`best[...][vcodec!=none][acodec!=none]`), mà YouTube hiện chỉ còn progressive 360p. `extract_info` báo “Requested format is not available”, add-on rơi xuống client `android` (tối đa 360p) nên remux 720p+ không bao giờ chạy.
+- Thêm fallback `bestvideo*[height<=N]+bestaudio/best` vào format video; `visionos` trả đủ 48 format DASH, `pick_remux_pair` chọn được 720p H.264 + m4a và remux như thiết kế. Các mức 480/720/1080/1440/2160 trong bộ chọn giờ được tôn trọng (trong giới hạn `video_max_height` và ffmpeg của container).
+- Kiểm chứng cục bộ với yt-dlp + metadata thật: visionos 48 format (360→2160), `pick_remux_pair(720)` trả video `232` 720p AVC + audio `140` m4a.
+- Kiểm thử: pytest **200 passed, 1 skipped** (thêm test format strategy có fallback DASH); `node --check` qua; ruff **141** (không thêm mới).
+
 ## 5.22.0 - 2026-12-02
 
 - **Thêm 7 đài VOV cố định**: VOV1 Thời sự, VOV2 Văn hóa–Xã hội, VOV3 Âm nhạc, VOV5 Đối ngoại, VOV5 English 24/7, VOV Giao thông, VOV Sonata (kèm tần số, mô tả, ảnh). Các đài này đứng đầu mục **Việt Nam · Nghe nhiều** và được ưu tiên khi tìm kiếm (kể cả gõ không dấu: `vov`, `giao thong`).
