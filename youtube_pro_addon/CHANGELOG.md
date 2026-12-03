@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.22.3 - 2026-12-03
+
+- **Fallback 360p khi HLS lỗi trên iOS**: nếu playlist/segment HLS không phát được (503, lỗi media, hoặc quá 15 giây chưa có metadata), trình phát tự gọi `/api/video/progressive` để lấy luồng MP4 progressive 360p và phát tiếp, không cần tải lại trang.
+- Thêm tham số `allow_remux` cho `resolve_video`/`resolve_video_uncached` và route `/api/video/progressive` (giới hạn 480p, không remux) để phục vụ fallback; cache key vẫn tách riêng theo khả năng remux.
+- Log thêm dòng “Bắt đầu HLS cho token …” để dễ kiểm tra trong nhật ký add-on.
+- Kiểm thử: pytest **210 passed, 1 skipped** (thêm test tắt remux và route progressive); `node --check` qua; ruff **141** (không thêm mới).
+
 ## 5.22.2 - 2026-12-03
 
 - **Sửa YouTube video không phát trên iPhone/iPad**: Safari iOS không phát ổn định luồng fMP4 chunked từ `/api/media-remux` (không có Range/Content-Length). Khi client là iOS/iPadOS (theo User-Agent hoặc hint `client: ios` từ trình duyệt cho iPadOS desktop), `/api/video/resolve` giờ trả playlist HLS `/api/video-hls/<token>/index.m3u8` thay vì remux MP4.
