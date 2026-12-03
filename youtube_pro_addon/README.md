@@ -13,7 +13,7 @@ Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi 
 ## Tính năng
 
 - Giao diện Ingress phong cách YouTube Music và YouTube Video, tối ưu desktop và mobile.
-- **Điều hướng mới**: **Trang chủ** là nơi phát nhạc chính, gộp **Hàng chờ / Thư viện / Hẹn giờ**; menu **YouTube** gộp **Nhạc** và **Video** thành một nguồn; **Zing** và **NCT** vẫn là nguồn riêng.
+- **Điều hướng mới**: **Trang chủ** là nơi phát nhạc chính, gộp **Hàng chờ / Thư viện / Hẹn giờ**; menu **YouTube** gộp **Nhạc** và **Video** thành một nguồn; **Zing**, **NCT** và **Radio & Podcast** là các nguồn riêng.
 - **Khu vực “đang phát” có hoạt ảnh**: mâm đĩa than quay khi phát, tay cần hạ xuống đọc đĩa, equalizer động và ảnh bìa; đầy đủ nút điều khiển (trước/phát/tạm dừng/kế, ngẫu nhiên, lặp, tua, âm lượng).
 - **Lời bài hát ngay cạnh đĩa**: hiển thị lời đồng bộ và tự tô sáng theo vị trí phát, tự cuộn trong khung; ẩn khi bài không có lời.
 - Tìm kiếm, playlist, hàng chờ, lịch sử, yêu thích, hẹn giờ và phát trên điện thoại.
@@ -30,6 +30,7 @@ Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi 
 - **Giữ trạng thái**: danh sách tìm kiếm, tab đang mở, bài đang nghe và video gần nhất được khôi phục khi mở lại add-on, kèm vị trí đã lưu.
 - **Tab Zing MP3**: menu riêng để tìm bài hát hoặc chọn từ danh sách nổi bật (Zing Chart, Top 100, Nhạc mới) rồi phát qua add-on. Chỉ hiển thị các bài **nghe được miễn phí** (thường 128kbps); bài phải có tài khoản VIP (`streamingStatus` 2) được **lọc bỏ** nên không còn tình trạng bấm vào không phát được.
 - **Tab NhacCuaTui (NCT)**: menu riêng, tìm bài hát hoặc chọn từ bảng xếp hạng (Top 50 thịnh hành, Nhạc Việt, Nhạc Hoa…) rồi phát qua add-on. Dùng nguồn công khai **không cần đăng nhập tài khoản**; chỉ phát mp3 miễn phí (ưu tiên 320kbps), lọc bỏ bài chỉ có luồng VIP.
+- **Tab Radio & Podcast**: hai tab con **Radio Browser** và **Podcast**. Radio tìm đài theo tên/thể loại/quốc gia hoặc chọn top nghe nhiều/bình chọn, phát luồng trực tiếp MP3/AAC/OGG qua relay live. Podcast tìm show qua iTunes rồi mở danh sách tập từ RSS và phát file audio. Cả hai **không cần đăng nhập/API key**; chỉ cho URL công khai (chặn mạng nội bộ/SSRF).
 - **Lịch phát (Trang chủ → Hẹn giờ)**: playlist chạy hết rồi **tự dừng** (không lặp vô hạn); bật **Phát playlist ngẫu nhiên** sẽ chọn bài mở đầu và thứ tự ngẫu nhiên, ô này tự ẩn khi lịch là Dừng nhạc.
 - Video dùng progressive MP4 relay có Range support; HomePod/AirPlay tự dùng audio fallback.
 - **Hình trong hình (PiP)** cho video khi phát trên trình duyệt, kèm nút bật/tắt và trạng thái trong trình phát.

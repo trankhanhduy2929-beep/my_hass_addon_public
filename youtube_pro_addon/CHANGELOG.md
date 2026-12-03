@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.21.0 - 2026-12-02
+
+- **Thêm menu Radio & Podcast** với hai tab con **Radio Browser** và **Podcast**, không cần đăng nhập hay API key.
+- **Radio Browser**: tìm đài theo tên/thể loại/quốc gia, khám phá top nghe nhiều và top bình chọn; nhận diện `radio.youtube-pro.invalid` trong pipeline phát; chỉ nhận đài MP3/AAC/OGG không HLS. Thêm relay live (`/api/media` chế độ `live`) để chuyển tiếp luồng vô hạn không gửi Range, giữ `Icy-MetaData`; cast plan cho radio ưu tiên relay và tránh media type `music` trên AirPlay.
+- **Podcast**: tìm show qua iTunes Search API (không key), lấy `feedUrl`; mở show để đọc RSS và liệt kê tập (tối đa 120), phát file audio enclosure. Thêm `podcast.youtube-pro.invalid` trong pipeline; link show phát tập mới nhất.
+- **An toàn mạng**: thêm `public_net.py` kiểm tra URL chỉ trỏ tới IP công khai (chặn localhost/supervisor/mạng nội bộ) và theo dõi redirect thủ công; relay dùng validator này cho entry `allow_public` (radio/podcast), `media-mp3` cũng chấp nhận nguồn công khai.
+- Frontend: menu thứ 5 **Radio**, banner/tab riêng, tìm kiếm/chips cho đài và podcast, mở danh sách tập và quay lại; nhãn nguồn "Radio"/"Podcast"/"Tập podcast"; lưu/khôi phục tab con.
+- Kiểm thử: pytest **193 passed, 1 skipped** (thêm test public URL, radio map/resolve, podcast RSS/resolve, 4 route API, sanitize pseudo URL). Live smoke: radio discovery/search, podcast search/feed 120 tập, radio live relay 200 `audio/mpeg` stream 6s, podcast relay 206 `audio/mpeg`, phát radio AAC và podcast MP3 trên trình duyệt (currentTime chạy), 0 lỗi JS, không tràn ngang 375/768/1440px.
+
 ## 5.20.1 - 2026-12-02
 
 - Bỏ panel **Riêng tư cục bộ / Không Google** khỏi mục Hẹn giờ trong Trang chủ cho gọn.
