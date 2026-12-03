@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.22.0 - 2026-12-02
+
+- **Thêm 7 đài VOV cố định**: VOV1 Thời sự, VOV2 Văn hóa–Xã hội, VOV3 Âm nhạc, VOV5 Đối ngoại, VOV5 English 24/7, VOV Giao thông, VOV Sonata (kèm tần số, mô tả, ảnh). Các đài này đứng đầu mục **Việt Nam · Nghe nhiều** và được ưu tiên khi tìm kiếm (kể cả gõ không dấu: `vov`, `giao thong`).
+- **Hỗ trợ luồng HLS của VOV**: thêm cờ `hls`/`remux_live`; `media_path` dùng `/api/media-mp3` để ffmpeg chuyển HLS → MP3 trực tiếp, phát được trên trình duyệt và mọi thiết bị qua relay. Khi relay bận, cast plan có fallback direct `application/x-mpegURL` cho thiết bị hỗ trợ HLS.
+- **Tách giới hạn đồng thời**: ffmpeg audio (radio HLS) dùng semaphore riêng (3 tiến trình), không chặn remux video 1080p.
+- Tìm kiếm curated không phân biệt dấu/hoa thường; VOV luôn nằm trước kết quả VN và quốc tế.
+- Kiểm thử: pytest **199 passed, 1 skipped** (thêm test curated VOV, tìm `vov`, media_path remux_live, cast plan HLS). Live: discovery VN bắt đầu bằng VOV1→Sonata rồi RFI/M Radio; search “vov” trả 7 VOV đầu; resolve VOV1 trả `strategy=radio`, `media_path=/api/media-mp3/...`.
+- Lưu ý: ffmpeg có sẵn trong container add-on; máy dev không có ffmpeg nên chưa chạy thử bước HLS→MP3 thực tế tại đây.
+
 ## 5.21.1 - 2026-12-02
 
 - **Ưu tiên nội dung Việt Nam** cho Radio Browser & Podcast.
