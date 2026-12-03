@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.20.0 - 2026-12-02
+
+- **Tách nguồn YouTube ra menu riêng**: YouTube Music rời khỏi Trang chủ và gộp với YouTube Video thành menu **YouTube** với hai tab **Nhạc / Video**. Tìm kiếm ở thanh trên cùng khi đang ở YouTube Nhạc vẫn tìm nhạc; nút "Xem video" chuyển thẳng sang tab Video.
+- **Trang chủ thành nơi phát nhạc chính**: gộp **Hàng chờ / Thư viện / Hẹn giờ** vào Trang chủ bằng thanh tab riêng; bỏ các mục Hàng chờ, Thư viện, Hẹn giờ khỏi menu điều hướng. Trang chủ vẫn giữ hero đang phát, điều khiển, lời bài hát và phát được track từ mọi nguồn qua hàng chờ/lịch sử/playlist.
+- Menu còn 4 mục: **Trang chủ, YouTube, Zing, NCT**. Zing và NCT giữ nguyên như trước.
+- Lưu/khôi phục tab đang mở theo cả tab con (Nhạc/Video) và khu vực Trang chủ (Hàng chờ/Thư viện/Hẹn giờ); link cũ `queue`/`library`/`timer`/`video` tự chuyển đúng chỗ.
+- Kiểm thử: pytest **184 passed, 1 skipped** (thêm test contract Trang chủ gộp hàng chờ/thư viện/hẹn giờ, cập nhật test giao diện YouTube); Playwright live: menu 4 mục, hero + hàng chờ mặc định, chuyển Thư viện/Hẹn giờ, YouTube Nhạc 20 bài + YouTube Video 20 video, tìm từ Trang chủ tự sang YouTube Nhạc, Zing/NCT vẫn chạy, 0 lỗi JS, không tràn ngang 375/768/1440px.
+
 ## 5.19.0 - 2026-12-02
 
 - **Thêm menu riêng NhacCuaTui (NCT)**: tab mới trong thanh điều hướng, có tìm kiếm riêng, gợi ý nhanh, bảng xếp hạng nổi bật và danh sách kết quả; phát qua loa hoặc nghe trên trình duyệt như YouTube/Zing.

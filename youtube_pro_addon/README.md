@@ -13,13 +13,14 @@ Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi 
 ## Tính năng
 
 - Giao diện Ingress phong cách YouTube Music và YouTube Video, tối ưu desktop và mobile.
+- **Điều hướng mới**: **Trang chủ** là nơi phát nhạc chính, gộp **Hàng chờ / Thư viện / Hẹn giờ**; menu **YouTube** gộp **Nhạc** và **Video** thành một nguồn; **Zing** và **NCT** vẫn là nguồn riêng.
 - **Khu vực “đang phát” có hoạt ảnh**: mâm đĩa than quay khi phát, tay cần hạ xuống đọc đĩa, equalizer động và ảnh bìa; đầy đủ nút điều khiển (trước/phát/tạm dừng/kế, ngẫu nhiên, lặp, tua, âm lượng).
 - **Lời bài hát ngay cạnh đĩa**: hiển thị lời đồng bộ và tự tô sáng theo vị trí phát, tự cuộn trong khung; ẩn khi bài không có lời.
 - Tìm kiếm, playlist, hàng chờ, lịch sử, yêu thích, hẹn giờ và phát trên điện thoại.
 - **Queue Pro** cho phép chọn **Phát tiếp theo** hoặc **Thêm cuối**, quản lý đúng phiên phát của loa đang chọn, đổi thứ tự, xóa từng bài, xóa các bài tiếp theo, phát ngẫu nhiên và lưu hàng chờ thành playlist.
 - **Smart Radio** tạo đài phát từ bài hát hoặc video hiện tại, lọc bài trùng với phiên phát/lịch sử và tự bổ sung đề xuất khi danh sách sắp hết.
 - **Thêm nhạc vào playlist riêng**: nút trên mỗi bài (và trong hộp chi tiết) mở hộp chọn playlist có sẵn hoặc tạo playlist mới rồi thêm ngay.
-- **Thống kê “Nghe nhiều”** đếm lượt nghe theo toàn cục từ lịch sử, hiển thị top bài/kênh trong Thư viện.
+- **Thống kê “Nghe nhiều”** đếm lượt nghe theo toàn cục từ lịch sử, hiển thị top bài/kênh trong Trang chủ → Thư viện.
 - Tự lấy địa chỉ LAN của Home Assistant qua Supervisor; người dùng không phải nhập IP Hass.
 - Tự phát tới Cast/Google Cast qua `media_player`, đồng thời nhận diện Apple TV/AirPlay/HomePod.
 - **Loa MAIKA**: nhận diện integration `maika`, thử link HTTPS trực tiếp trước (tương thích các đời loa/firmware cũ), tự chuyển sang relay MP3/AUDIO_MPEG nếu loa không phát. Relay MP3 cần add-on truy cập được từ loa (LAN HTTP hoặc HTTPS proxy).
@@ -29,7 +30,7 @@ Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi 
 - **Giữ trạng thái**: danh sách tìm kiếm, tab đang mở, bài đang nghe và video gần nhất được khôi phục khi mở lại add-on, kèm vị trí đã lưu.
 - **Tab Zing MP3**: menu riêng để tìm bài hát hoặc chọn từ danh sách nổi bật (Zing Chart, Top 100, Nhạc mới) rồi phát qua add-on. Chỉ hiển thị các bài **nghe được miễn phí** (thường 128kbps); bài phải có tài khoản VIP (`streamingStatus` 2) được **lọc bỏ** nên không còn tình trạng bấm vào không phát được.
 - **Tab NhacCuaTui (NCT)**: menu riêng, tìm bài hát hoặc chọn từ bảng xếp hạng (Top 50 thịnh hành, Nhạc Việt, Nhạc Hoa…) rồi phát qua add-on. Dùng nguồn công khai **không cần đăng nhập tài khoản**; chỉ phát mp3 miễn phí (ưu tiên 320kbps), lọc bỏ bài chỉ có luồng VIP.
-- **Lịch phát (Hẹn giờ)**: playlist chạy hết rồi **tự dừng** (không lặp vô hạn); bật **Phát playlist ngẫu nhiên** sẽ chọn bài mở đầu và thứ tự ngẫu nhiên, ô này tự ẩn khi lịch là Dừng nhạc.
+- **Lịch phát (Trang chủ → Hẹn giờ)**: playlist chạy hết rồi **tự dừng** (không lặp vô hạn); bật **Phát playlist ngẫu nhiên** sẽ chọn bài mở đầu và thứ tự ngẫu nhiên, ô này tự ẩn khi lịch là Dừng nhạc.
 - Video dùng progressive MP4 relay có Range support; HomePod/AirPlay tự dùng audio fallback.
 - **Hình trong hình (PiP)** cho video khi phát trên trình duyệt, kèm nút bật/tắt và trạng thái trong trình phát.
 - **Nghe tiếp khi tắt màn hình / chuyển app**: Media Session giữ phát nền, khoá màn hình có điều khiển; nhạc trên loa do add-on phát tiếp kể cả khi đóng trình duyệt.
@@ -60,13 +61,13 @@ media_base_url: "http://192.168.1.20:2032"
 - `restore_playback` (mặc định `true`): giữ phiên phát dở khi add-on khởi động lại và hiện nút **Tiếp tục phát** để bạn tự khôi phục đúng vị trí; không tự giành loa.
 - `video_max_height` (mặc định `720`): giới hạn chiều cao video tối đa cho trình chọn chất lượng.
 - `video_high_resolution` (mặc định `true`): độ phân giải 1080p/1440p/2160p được ghép từ luồng hình và tiếng tách rời bằng ffmpeg (stream copy). Chỉ áp dụng cho trình duyệt và thiết bị Cast phát được video; AirPlay/Apple TV giữ progressive/audio. Tự tạm tắt 6 giờ nếu ffmpeg lỗi liên tiếp và tự hạ cấp khi không tương thích.
-- `video_subtitles` (mặc định `true`): tải phụ đề (ưu tiên tiếng Việt, rồi tiếng Anh) cho tab YouTube Video và hiển thị trên trình phát; cache 24 giờ.
+- `video_subtitles` (mặc định `true`): tải phụ đề (ưu tiên tiếng Việt, rồi tiếng Anh) cho YouTube → Video và hiển thị trên trình phát; cache 24 giờ.
 - `sponsorblock` (mặc định `true`): tự bỏ qua các đoạn tài trợ/quảng cáo bằng dữ liệu SponsorBlock.
 - `sponsorblock_categories` (mặc định `"sponsor,selfpromo,interaction"`): danh sách hạng mục SponsorBlock sẽ bỏ qua.
 
-### Thư viện và playlist
+### Trang chủ → Thư viện và playlist
 
-- Tab **Thư viện** tập trung vào playlist đã lưu, nghe gần đây và thống kê; không còn khối “Nhập từ YouTube / Dán link playlist hoặc album”.
+- Mục **Thư viện** trong Trang chủ tập trung vào playlist đã lưu, nghe gần đây và thống kê; không còn khối “Nhập từ YouTube / Dán link playlist hoặc album”.
 - **Nghe gần đây** có thanh lùi thời gian: chọn **Tất cả / Ngày / Tháng / Năm**, lùi/tiến từng đơn vị, chọn ngày cụ thể hoặc bấm **Hôm nay**. Mặc định **Tất cả** hiển thị 20 bài mới nhất.
 - Mỗi tab playlist hiển thị số bài; chọn bằng chuột hoặc phím mũi tên trái/phải, Home/End. Khi tải lỗi, danh sách cũ được giữ và có nút **Thử lại**.
 - Bấm **+ Playlist mới** để tạo bộ sưu tập, rồi chọn **Thêm vào playlist** trên từng bài ở Trang chủ, Zing hoặc NCT. Dữ liệu playlist hiện có giữ nguyên.
@@ -84,7 +85,7 @@ Panel YouTube Pro được mở cho mọi tài khoản Home Assistant đã đăn
 
 1. Chép `projects/youtube_pro/custom_components/youtube_pro` vào `/config/custom_components/youtube_pro`.
 2. Khởi động lại Home Assistant.
-3. Trong add-on, mở **Hẹn giờ → Home Assistant integration** và sao chép token.
+3. Trong add-on, mở **Trang chủ → Hẹn giờ → Home Assistant integration** và sao chép token.
 4. Thêm integration **YouTube Pro**, giữ URL là `auto` (khuyến nghị), dán token và chọn loa mặc định. Integration tự dò add-on qua Supervisor/DNS nội bộ; chỉ nhập URL thủ công khi mạng có cấu hình đặc biệt.
 
 Các service:
