@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.22.2 - 2026-12-03
+
+- **Sửa YouTube video không phát trên iPhone/iPad**: Safari iOS không phát ổn định luồng fMP4 chunked từ `/api/media-remux` (không có Range/Content-Length). Khi client là iOS/iPadOS (theo User-Agent hoặc hint `client: ios` từ trình duyệt cho iPadOS desktop), `/api/video/resolve` giờ trả playlist HLS `/api/video-hls/<token>/index.m3u8` thay vì remux MP4.
+- Thêm route HLS nội bộ: ffmpeg ghép video-only + audio-only thành các segment MPEG-TS H.264/AAC, playlist kiểu event; segment phục vụ qua `send_file` có Range, tự dọn phiên sau 15 phút rỗi / 3 giờ, giới hạn 2 phiên đồng thời. iOS giới hạn yêu cầu tối đa 1080p để đảm bảo H.264.
+- Trình phát bỏ qua seek khôi phục với HLS (tránh tua tới segment chưa tạo); video vẫn phát từ đầu và người dùng có thể tua trong phần đã sinh.
+- Kiểm thử: pytest **208 passed, 1 skipped** (thêm test HLS command, iOS UA/hint, playlist/segment route, purge phiên); `node --check` qua; ruff **141** (không thêm mới). E2E cục bộ với ffmpeg static: playlist event + segment MPEG-TS H.264/AAC phát được, tiến trình thoát sạch và nhả slot.
+
 ## 5.22.1 - 2026-12-02
 
 - **Sửa YouTube chỉ phát tối đa 360p**: format selector của chiến lược `visionos` chỉ yêu cầu progressive MP4 (`best[...][vcodec!=none][acodec!=none]`), mà YouTube hiện chỉ còn progressive 360p. `extract_info` báo “Requested format is not available”, add-on rơi xuống client `android` (tối đa 360p) nên remux 720p+ không bao giờ chạy.
