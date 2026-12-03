@@ -28,6 +28,7 @@ Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi 
 - **Ẩn thiết bị**: loa mất kết nối tự ẩn và tự hiện lại khi kết nối; có nút ẩn/hiện thủ công cho từng loa, lưu trên trình duyệt.
 - **Giữ trạng thái**: danh sách tìm kiếm, tab đang mở, bài đang nghe và video gần nhất được khôi phục khi mở lại add-on, kèm vị trí đã lưu.
 - **Tab Zing MP3**: menu riêng để tìm bài hát hoặc chọn từ danh sách nổi bật (Zing Chart, Top 100, Nhạc mới) rồi phát qua add-on. Chỉ hiển thị các bài **nghe được miễn phí** (thường 128kbps); bài phải có tài khoản VIP (`streamingStatus` 2) được **lọc bỏ** nên không còn tình trạng bấm vào không phát được.
+- **Tab NhacCuaTui (NCT)**: menu riêng, tìm bài hát hoặc chọn từ bảng xếp hạng (Top 50 thịnh hành, Nhạc Việt, Nhạc Hoa…) rồi phát qua add-on. Dùng nguồn công khai **không cần đăng nhập tài khoản**; chỉ phát mp3 miễn phí (ưu tiên 320kbps), lọc bỏ bài chỉ có luồng VIP.
 - **Lịch phát (Hẹn giờ)**: playlist chạy hết rồi **tự dừng** (không lặp vô hạn); bật **Phát playlist ngẫu nhiên** sẽ chọn bài mở đầu và thứ tự ngẫu nhiên, ô này tự ẩn khi lịch là Dừng nhạc.
 - Video dùng progressive MP4 relay có Range support; HomePod/AirPlay tự dùng audio fallback.
 - **Hình trong hình (PiP)** cho video khi phát trên trình duyệt, kèm nút bật/tắt và trạng thái trong trình phát.
@@ -68,7 +69,7 @@ media_base_url: "http://192.168.1.20:2032"
 - Tab **Thư viện** tập trung vào playlist đã lưu, nghe gần đây và thống kê; không còn khối “Nhập từ YouTube / Dán link playlist hoặc album”.
 - **Nghe gần đây** có thanh lùi thời gian: chọn **Tất cả / Ngày / Tháng / Năm**, lùi/tiến từng đơn vị, chọn ngày cụ thể hoặc bấm **Hôm nay**. Mặc định **Tất cả** hiển thị 20 bài mới nhất.
 - Mỗi tab playlist hiển thị số bài; chọn bằng chuột hoặc phím mũi tên trái/phải, Home/End. Khi tải lỗi, danh sách cũ được giữ và có nút **Thử lại**.
-- Bấm **+ Playlist mới** để tạo bộ sưu tập, rồi chọn **Thêm vào playlist** trên từng bài ở Trang chủ hoặc Zing. Dữ liệu playlist hiện có giữ nguyên.
+- Bấm **+ Playlist mới** để tạo bộ sưu tập, rồi chọn **Thêm vào playlist** trên từng bài ở Trang chủ, Zing hoặc NCT. Dữ liệu playlist hiện có giữ nguyên.
 - API nhập link `/api/playlists/import-url` và export/import JSON `/api/playlists/export`, `/api/playlists/import` vẫn giữ để tương thích; chỉ gỡ phần nhập link trên giao diện.
 - Panel **Nghe nhiều** tổng hợp lượt nghe theo bài/kênh từ dữ liệu local-first.
 - Dialog chi tiết bài có phần **Lời bài hát** với highlight theo vị trí phát (nguồn lrclib.net).

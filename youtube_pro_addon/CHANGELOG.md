@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.19.0 - 2026-12-02
+
+- **Thêm menu riêng NhacCuaTui (NCT)**: tab mới trong thanh điều hướng, có tìm kiếm riêng, gợi ý nhanh, bảng xếp hạng nổi bật và danh sách kết quả; phát qua loa hoặc nghe trên trình duyệt như YouTube/Zing.
+- **Nguồn công khai, không cần đăng nhập**: dùng API công khai của NhacCuaTui (`graph.nhaccuatui.com`), chỉ lấy luồng mp3 miễn phí (ưu tiên 320kbps rồi 128kbps), lọc bỏ bài chỉ có luồng VIP hoặc không phát được.
+- Backend: thêm `nhaccuatui_client.py` (tìm kiếm, chi tiết bài, bảng xếp hạng, playlist/album, kiểm tra luồng), route `/api/nct/search`, `/api/nct/discovery`, `/api/nct/link`; nhận diện URL `nhaccuatui.com`/`nct.vn` trong `resolve_track` và cho phép host `.nct.vn` qua relay.
+- Frontend: tab `nct` với banner/logo riêng (teal), `renderNctDiscovery`, tìm kiếm và phát bài; nhãn nguồn "NhacCuaTui" trong trình phát, ẩn nút "Xem video" cho bài NCT.
+- Kiểm thử: pytest **183 passed, 1 skipped**; smoke Playwright live trên server loopback: tab NCT tải bảng xếp hạng, tìm "son tung" ra kết quả, không lỗi JS, không tràn ngang 375/768/1440px; kiểm tra relay mp3 trả `206 audio/mpeg`.
+
 ## 5.18.4 - 2026-10-24
 
 - **Khôi phục direct-first cho loa MAIKA**: các bản trước 5.18.1 thử link HTTPS của YouTube trước và vẫn phát được trên nhiều đời loa. 5.18.1 ép relay-only nên một số firmware chặn HTTP LAN bị im lặng. Nay MAIKA thử `direct` với media type gốc (`audio/mp4`/`music`) trước, rồi tự fallback sang relay MP3 nếu loa không chuyển sang phát.
