@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.20.1 - 2026-12-02
+
+- Bỏ panel **Riêng tư cục bộ / Không Google** khỏi mục Hẹn giờ trong Trang chủ cho gọn.
+- Bỏ hero **YouTube Video** ("Xem điều bạn thích. Không bỏ lỡ khoảnh khắc...") trong tab YouTube → Video; tab Video vào thẳng ô tìm kiếm, chủ đề, chất lượng và danh sách video.
+- Dọn CSS không còn dùng (`.privacy-panel`, `.privacy-list`, `.video-hero*`).
+- Kiểm thử: pytest **184 passed, 1 skipped**; `node --check` qua; Playwright live xác nhận không còn panel privacy/hero video, tab Nhạc/Video và Trang chủ vẫn hoạt động, 0 lỗi JS.
+
 ## 5.20.0 - 2026-12-02
 
 - **Tách nguồn YouTube ra menu riêng**: YouTube Music rời khỏi Trang chủ và gộp với YouTube Video thành menu **YouTube** với hai tab **Nhạc / Video**. Tìm kiếm ở thanh trên cùng khi đang ở YouTube Nhạc vẫn tìm nhạc; nút "Xem video" chuyển thẳng sang tab Video.
