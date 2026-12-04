@@ -1,6 +1,6 @@
 # AI Proxy Router
 
-**Phiên bản 1.26.0** · Home Assistant OS / Supervised · `amd64`, `aarch64`
+**Phiên bản 1.26.1** · Home Assistant OS / Supervised · `amd64`, `aarch64`
 
 AI Proxy Router gom nhiều nguồn AI vào một API tương thích OpenAI, tự xoay API key, chuyển nguồn khi lỗi và định tuyến Text/Vision tự động. Dashboard chỉ mở qua Home Assistant Ingress; ứng dụng bên ngoài gọi `/v1/*` bằng Proxy Key.
 
@@ -101,6 +101,12 @@ Lưu ý:
 - Backup chứa bí mật; hãy mã hóa và không chia sẻ.
 - Chỉ dùng HTTPS khi truy cập từ xa.
 - Giữ `/`, `/api/*`, `/docs`, `/redoc`, `/openapi.json` ngoài Internet.
+
+Từ `1.26.1`:
+
+- Test AI hiển thị tổng thời gian chờ, thời gian server và provider; có đồng hồ khi chờ.
+- Proxy dùng connect timeout riêng (mặc định 8 giây) để chuyển nguồn nhanh hơn khi provider không kết nối được.
+- Lịch sử test và so sánh model hiển thị thời gian dạng `850ms` hoặc `2.41s`.
 
 Từ `1.26.0`:
 
@@ -265,6 +271,12 @@ Notes:
 - Backups contain secrets; encrypt and protect them.
 - Use HTTPS for remote access.
 - Keep `/`, `/api/*`, `/docs`, `/redoc`, and `/openapi.json` off the Internet.
+
+From `1.26.1`:
+
+- Test AI shows total wait time, server time, and provider time, with a live timer while waiting.
+- Proxy uses a separate connect timeout (8s default) for faster failover when a provider host is unreachable.
+- Test history and model comparison show timings as `850ms` or `2.41s`.
 
 From `1.26.0`:
 

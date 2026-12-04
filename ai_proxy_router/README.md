@@ -1,6 +1,6 @@
 # AI Proxy Router cho Home Assistant
 
-**Phiên bản 1.26.0** · Home Assistant OS / Supervised · `amd64`, `aarch64`
+**Phiên bản 1.26.1** · Home Assistant OS / Supervised · `amd64`, `aarch64`
 
 AI Proxy Router gom nhiều nguồn AI vào một API tương thích OpenAI, tự xoay API key, chuyển nguồn khi lỗi và định tuyến riêng cho yêu cầu Text/Vision. Dashboard chạy trong Home Assistant; ứng dụng bên ngoài chỉ gọi API `/v1/*` bằng Proxy Key.
 
@@ -76,6 +76,8 @@ Tính năng chính:
 - Tự dò model từ một API key; tự đồng bộ model mỗi 6 giờ.
 - Tự phục hồi model hết quota theo chu kỳ, kèm nút **Thử lại** thủ công.
 - **So sánh model** 2–5 model song song trong Test AI.
+- Test AI hiển thị thời gian phản hồi tổng, thời gian server và thời gian nguồn; có đồng hồ khi đang chờ.
+- Proxy dùng `connect_timeout_seconds` riêng khi kết nối provider, failover nhanh hơn nếu host không phản hồi.
 - Token Saver gồm RTK, Headroom, Caveman và Ponytail.
 - Cache phản hồi opt-in theo Proxy Key, TTL cấu hình được, cách ly dữ liệu giữa các key.
 - Proxy Key theo từng ứng dụng, có hạn mức, rate limit, ngày hết hạn và trạng thái bật/tắt.
@@ -136,6 +138,12 @@ Chỉ bật port này khi client LAN cần gọi trực tiếp. Dashboard và `/
 3. Chờ add-on khởi động lại, mở dashboard và kiểm tra số phiên bản ở góc giao diện.
 4. Kiểm tra `/health`, `/v1/models` và một request chat ngắn.
 5. Nếu có lỗi, xem **Log** của add-on trước khi khôi phục backup.
+
+Bản `1.26.1` sửa cảm giác chờ lâu và thêm đo thời gian:
+
+- Test AI hiển thị **tổng thời gian chờ**, thời gian xử lý phía server và thời gian provider; đồng hồ chạy trong lúc chờ.
+- Proxy dùng connect timeout riêng (mặc định 8 giây) thay vì chờ hết `proxy_timeout_seconds`, nên khi provider không kết nối được sẽ chuyển nguồn nhanh hơn.
+- Lịch sử test và so sánh model hiển thị thời gian dạng `850ms` hoặc `2.41s`.
 
 Bản `1.26.0` thêm tự phục hồi quota và so sánh model:
 
@@ -995,6 +1003,8 @@ Main features:
 - Automatic model discovery and six-hour model sync.
 - Scheduled recovery for quota-exhausted models plus manual **Retry**.
 - **Compare models** across 2–5 models in parallel in Test AI.
+- Test AI shows total response time, server time, and provider time, with a live waiting timer.
+- Proxy uses a separate `connect_timeout_seconds` for provider connections, so failover is faster when a host is unreachable.
 - Token Saver: RTK, Headroom, Caveman, and Ponytail.
 - Opt-in response cache per Proxy Key with configurable TTL and per-key isolation.
 - Per-app Proxy Keys with budgets, rate limits, expiration, and enable/disable controls.
@@ -1051,6 +1061,12 @@ The dashboard and `/api/*` remain protected by Home Assistant Ingress.
 3. Wait for the add-on to restart, then check the version in the dashboard.
 4. Test `/health`, `/v1/models`, and a short chat request.
 5. If something fails, check the add-on log before restoring the backup.
+
+Version `1.26.1` changes:
+
+- Test AI shows total wait time, server processing time, and provider time, with a live timer while waiting.
+- Proxy uses a separate connect timeout (8s default) instead of waiting for the full `proxy_timeout_seconds` when a provider host is unreachable.
+- Test history and model comparison show timings as `850ms` or `2.41s`.
 
 Version `1.26.0` changes:
 
