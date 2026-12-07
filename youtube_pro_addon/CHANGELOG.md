@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.22.5 - 2026-12-07
+
+- Sửa chuẩn hóa portal URL có path `/youtubepro` để nút License Center và
+  claim URL mới hoạt động; API Worker/D1 không đổi.
+
 ## 5.22.4 - 2026-12-07
 
 - License Center và nút kích hoạt mở trang mới
