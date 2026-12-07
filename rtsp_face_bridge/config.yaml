@@ -1,5 +1,5 @@
 name: HA Camera Face ID
-version: 2.6.0
+version: 2.6.1
 slug: rtsp_face_bridge
 description: Chọn camera entity từ Home Assistant, nhận diện khuôn mặt local bằng InsightFace và phát sự kiện MQTT.
 arch:
@@ -14,7 +14,7 @@ ingress_port: 6868
 panel_admin: true
 panel_icon: mdi:face-recognition
 options:
-  license_portal_url: "https://camera-face-id-license.vercel.app"
+  license_portal_url: "https://dkore.vndns.io.vn/camerafaceid"
   license_api_url: "https://camera-face-id-d1-gateway.trankhanhduy2929.workers.dev"
   license_signing_public_key: "FXqFNkeMm/mvFf9qfiI0u/N/FUj5m9bzxjiY9GGuamM="
 schema:

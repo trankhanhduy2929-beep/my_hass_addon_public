@@ -20,7 +20,7 @@ Home Assistant local add-on lấy trực tiếp các entity `camera.*` đã có 
 - Dashboard polling nhẹ mỗi `3 giây`, tự thêm event mới và cập nhật trạng thái camera/AI/MQTT mà không reload trang.
 - Lịch sử có tra cứu AJAX theo khoảng ngày, camera, tên người, người lạ/đã biết và match tối thiểu; có phân trang và tự làm mới trang đầu.
 - Cleanup chạy nền theo lịch cấu hình, hiển thị lần chạy gần nhất/kế tiếp và số event/ảnh đã dọn.
-- License tự động qua portal Vercel/PayOS, ràng buộc theo installation và có cache offline đã ký; không phải copy/paste key.
+- License tự động qua DKore/PayOS, ràng buộc theo installation và có cache offline đã ký; không phải copy/paste key.
 - Kiểm tra license gọi thẳng Cloudflare Worker (`license_api_url`, mặc định `https://camera-face-id-d1-gateway.trankhanhduy2929.workers.dev`) để portal Vercel không tốn CPU; có thể xoá option này để quay lại kiểm tra qua portal.
 - Web UI chỉ mở qua Home Assistant Ingress, không publish port `6868` ra host và không dùng mật khẩu riêng của add-on.
 - Khi license chưa hợp lệ, chỉ trang kích hoạt được hiển thị; camera, Face ID, lịch sử, cài đặt và API nội bộ đều bị khóa.
@@ -91,7 +91,7 @@ Nút **Test Face ID** lấy ảnh hiện tại và chạy ngay InsightFace. Kế
 - Add-on không chứa PayOS secret, D1 secret, private signing key hoặc admin secret.
 - Phản hồi server được ký Ed25519 bằng public key cấu hình trong add-on; key không phải secret nhưng phải khớp private key trên portal. Khi mất mạng chỉ cache đã ký mới được dùng, mặc định tối đa `72` giờ và không vượt hạn license.
 
-Nếu deploy portal bằng URL khác `https://camera-face-id-license.vercel.app`, đổi `license_portal_url` trong tab **Configuration** của add-on hoặc trong phần License của Web UI. Khi xoay private signing key trên Vercel, cập nhật public key tương ứng trong tab **Configuration** của add-on rồi kiểm tra lại license.
+Từ bản `2.6.1`, portal mặc định là `https://dkore.vndns.io.vn/camerafaceid`. Cấu hình cũ dùng URL portal legacy vẫn được tự chuyển sang trang DKore; nếu dùng portal khác, đổi `license_portal_url` trong tab **Configuration** của add-on hoặc trong phần License của Web UI. Khi xoay private signing key trên Vercel, cập nhật public key tương ứng trong tab **Configuration** của add-on rồi kiểm tra lại license.
 
 ## Nâng cấp từ bản RTSP-only
 
