@@ -1,7 +1,17 @@
-# HANET Connect Gateway 0.13.7
+# HANET Connect Gateway 0.13.8
 
 Add-on quản lý hệ sinh thái HANET trực tiếp trong Home Assistant với giao diện
 Ingress tiếng Việt mở trực tiếp, còn API cục bộ ngoài Ingress vẫn có xác thực.
+
+## Điểm mới trong 0.13.8: License Center trên DKore
+
+- Nút mở License Center và link kích hoạt chuyển sang
+  `https://dkore.vndns.io.vn/hanetconnect`.
+- Trang mới dùng chung tài khoản Supabase của portal HANET, giữ nguyên license,
+  Installation ID và lịch sử đơn cũ; add-on vẫn xác minh license qua portal hiện
+  tại nên không cần nhập lại key.
+- Link cũ `/activate` được chuyển tiếp sang trang mới, giữ đủ Installation ID,
+  public key, phiên bản và loại client.
 
 ## Điểm mới trong 0.13.7: chẩn đoán và chống trùng webhook bền vững
 
@@ -189,7 +199,7 @@ Ingress tiếng Việt mở trực tiếp, còn API cục bộ ngoài Ingress v�
 - Bắt buộc kích hoạt License Key trước khi mở dashboard hoặc gọi API nghiệp vụ;
   không còn tùy chọn tắt enforcement trong cấu hình add-on.
 - Khi mở add-on chưa có key, màn hình activation tự tạo link
-  `https://hanet-license-admin-vercel.vercel.app/activate` kèm installation ID,
+  `https://dkore.vndns.io.vn/hanetconnect/activate` kèm installation ID,
   public key, loại client và phiên bản; portal có thể tự liên kết đúng installation.
 - Có nút mở portal tự động, sao chép installation ID, dán key và kích hoạt ngay;
   khi key hết hạn, bị khóa hoặc bị thu hồi, giao diện tự quay về màn hình activation.
@@ -244,7 +254,7 @@ Chi tiết contract và SHA-256 APK nằm trong `APK_4.1.21_ANALYSIS.md` ở sou
 
 ## Điểm mới trong 0.9.6
 
-- Thêm License Center HANET tại `https://hanet-license-admin-vercel.vercel.app`.
+- Thêm License Center HANET tại `https://dkore.vndns.io.vn/hanetconnect`.
 - Tạo installation identity Ed25519 ổn định, xác minh response ký Ed25519 và
   lưu License Key cục bộ bằng AES-GCM; không chứa PayOS/database/admin secret.
 - Có trial 1 ngày, link dashboard, nhập/kích hoạt key và cache offline 72 giờ.

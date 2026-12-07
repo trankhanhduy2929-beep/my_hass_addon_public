@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.8 - 2026-12-07
+
+- License Center và các liên kết kích hoạt mở trang mới
+  `https://dkore.vndns.io.vn/hanetconnect`; add-on vẫn xác minh license qua
+  portal Supabase hiện tại nên license và tài khoản cũ không đổi.
+- Trang mới giữ tương thích link `/activate` và nhận đầy đủ Installation ID,
+  public key, phiên bản add-on, loại client.
+
 ## 0.13.7 - 2026-11-26
 
 - Webhook HANET nhớ ID đã nhận qua khởi động lại (tối đa 2.000 ID, lưu riêng

@@ -1,4 +1,4 @@
-# Hướng dẫn HANET Connect Gateway 0.13.7
+# Hướng dẫn HANET Connect Gateway 0.13.8
 
 ## 1. Yêu cầu
 
