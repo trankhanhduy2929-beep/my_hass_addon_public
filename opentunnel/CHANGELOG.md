@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4 - 2026-12-02
+
+- Thêm liên kết nhỏ “Hệ sinh thái DKore” ở cuối panel.
+
 ## 0.3.3 - 2026-12-02
 
 - Bản x86_64 được build lại từ source với CPU feature detection của ring bị tắt,
