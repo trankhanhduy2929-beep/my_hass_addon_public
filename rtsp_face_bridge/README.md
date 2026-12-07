@@ -91,7 +91,7 @@ Nút **Test Face ID** lấy ảnh hiện tại và chạy ngay InsightFace. Kế
 - Add-on không chứa PayOS secret, D1 secret, private signing key hoặc admin secret.
 - Phản hồi server được ký Ed25519 bằng public key cấu hình trong add-on; key không phải secret nhưng phải khớp private key trên portal. Khi mất mạng chỉ cache đã ký mới được dùng, mặc định tối đa `72` giờ và không vượt hạn license.
 
-Từ bản `2.6.1`, portal mặc định là `https://dkore.vndns.io.vn/camerafaceid`. Cấu hình cũ dùng URL portal legacy vẫn được tự chuyển sang trang DKore; nếu dùng portal khác, đổi `license_portal_url` trong tab **Configuration** của add-on hoặc trong phần License của Web UI. Khi xoay private signing key trên Vercel, cập nhật public key tương ứng trong tab **Configuration** của add-on rồi kiểm tra lại license.
+Từ bản `2.6.2`, portal mặc định là `https://dkore.vndns.io.vn/camerafaceid`. Cấu hình cũ dùng URL portal legacy vẫn được tự chuyển sang trang DKore; nếu dùng portal khác, đổi `license_portal_url` trong tab **Configuration** của add-on hoặc trong phần License của Web UI. Khi xoay private signing key trên Vercel, cập nhật public key tương ứng trong tab **Configuration** của add-on rồi kiểm tra lại license.
 
 ## Nâng cấp từ bản RTSP-only
 
