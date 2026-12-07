@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3 - 2026-12-02
+
+- Bản x86_64 được build lại từ source với CPU feature detection của ring bị tắt,
+  tránh SIGILL trên CPU cũ (AMD Jaguar/A6-5200, Ivy Bridge, VM CPUID thiếu AVX2/ADX/BMI2).
+- arm64 tiếp tục dùng binary chính thức của OpenTunnel 0.7.0.
+- Không thay đổi cấu hình, API hay luồng tunnel.
+
 ## 0.3.2 - 2026-12-02
 
 - Ghi mã thoát và tên tín hiệu khi CLI dừng, thay vì chỉ dòng tiến trình cuối.
