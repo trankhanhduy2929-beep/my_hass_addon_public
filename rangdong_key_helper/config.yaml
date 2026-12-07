@@ -1,5 +1,5 @@
 name: Rạng Đông Key Helper
-version: "0.3.3"
+version: "0.3.7"
 slug: rangdong_key_helper
 description: Đăng nhập Rạng Đông lấy local key tự động và quản lý License Key
 url: "https://github.com/trankhanhduy2929-beep/my_hass_addon_public"
@@ -14,7 +14,6 @@ ingress: true
 panel_icon: mdi:key-wireless
 panel_title: Khóa Rạng Đông
 homeassistant_api: true
-options: {}
 schema:
   android_host: str?
   adb_port: port?
