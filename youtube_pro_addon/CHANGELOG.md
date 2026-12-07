@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.22.4 - 2026-12-07
+
+- License Center và nút kích hoạt mở trang mới
+  `https://dkore.vndns.io.vn/youtubepro`.
+- Giữ nguyên License API Worker/D1, Installation ID và dữ liệu license cũ.
+- Link `/connect#token=...` cũ được portal chuyển tiếp sang trang kết nối mới,
+  sau đó quay về tài khoản DKore.
+
 ## 5.22.3 - 2026-12-03
 
 - **Fallback 360p khi HLS lỗi trên iOS**: nếu playlist/segment HLS không phát được (503, lỗi media, hoặc quá 15 giây chưa có metadata), trình phát tự gọi `/api/video/progressive` để lấy luồng MP4 progressive 360p và phát tiếp, không cần tải lại trang.

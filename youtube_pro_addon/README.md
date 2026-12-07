@@ -1,4 +1,4 @@
-# YouTube Pro 5.18.4
+# YouTube Pro 5.22.4
 
 Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi YouTube Music Lite để có thể cài song song.
 
