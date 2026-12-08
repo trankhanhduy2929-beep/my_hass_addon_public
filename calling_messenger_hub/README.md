@@ -260,7 +260,7 @@ Danh sách service và ví dụ chi tiết nằm trong README của integration.
 - Discord, Signal, LINE và Zalo không truyền thoại hai chiều.
 - SIM gọi TTS, gửi/đọc SMS, gửi USSD và nhận DTMF trong cuộc gọi cảnh báo; không gửi ảnh hoặc TTS như tin nhắn.
 - SIM chỉ điều khiển cuộc gọi qua lệnh AT và phát TTS một chiều. Add-on không hỗ trợ truyền mic/loa hai chiều qua thiết bị Home Assistant.
-- Edge TTS cần Internet.
+- Voice TTS dùng Edge TTS, tự dự phòng Google Translate TTS khi Edge lỗi; nội dung TTS được gửi tới dịch vụ tương ứng và cần Internet.
 - Tự động gọi/nhắn tin có thể vi phạm điều khoản nền tảng và gây cước phí SIM. Chỉ dùng tài khoản bạn sở hữu hoặc tài khoản phụ, và chỉ gửi đến người đã đồng ý.
 
 ## Bảo mật
