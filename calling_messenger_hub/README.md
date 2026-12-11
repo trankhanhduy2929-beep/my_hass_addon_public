@@ -56,7 +56,7 @@ Copy thư mục `calling_messenger_hub/` vào thư mục add-ons của Home Assi
 ### Sau khi cài
 
 1. Mở **Open Web UI**. Không cần cấu hình trong tab **Configuration** của add-on.
-2. Vào **Cài đặt → License**, nhập license key. Không cần nhập license server/site URL; add-on tự dùng mặc định.
+2. Vào **Cài đặt → License**, nhập license key. Add-on tự dùng máy chủ license hiện tại để xác thực; nút mua/quản lý license mở DKore.
 3. Vào **Cài đặt → API token cho custom integration**, sao chép token nếu dùng Home Assistant integration.
 4. Trong **Cài đặt → Mặc định add-on**, chỉnh giọng/tốc độ TTS, thời gian chờ và số lần gọi nếu cần.
 5. Mở **Tài khoản & kênh** để thêm tài khoản.
@@ -273,3 +273,6 @@ Danh sách service và ví dụ chi tiết nằm trong README của integration.
 ## License
 
 License key có dạng `CMH-XXXX-XXXX-XXXX-XXXX`. Nhập tại **Cài đặt → License**. Key gắn với một instance add-on; khi cần chuyển sang instance khác, reset liên kết trên trang quản trị license. Add-on cho phép dùng tạm tối đa 72 giờ khi mất mạng.
+
+Trang mua/quản lý license mặc định: <https://dkore.vndns.io.vn/callingmessenger>.
+API kích hoạt/kiểm tra vẫn dùng máy chủ Calling Messenger Hub License cũ; dữ liệu người mua không migrate.
