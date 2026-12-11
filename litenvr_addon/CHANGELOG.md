@@ -1,4 +1,12 @@
 # Changelog
+## 1.9.32
+
+- **License/trial trên DKore**: link mua hoặc quản lý license mở
+  `https://dkore.vndns.io.vn/litenvr`. Đăng nhập bằng tài khoản LiteNVR cũ; license,
+  đơn hàng và key vẫn nằm trong dữ liệu LiteNVR hiện tại.
+- Thanh toán PayOS trên DKore; sau khi xác nhận, DKore ghi order + key vào portal
+  LiteNVR cũ. Không đổi API kích hoạt/validate hay webhook PayOS cũ.
+- Image LiteNVR và add-on `1.9.32`; add-on trỏ trực tiếp tag `1.9.32`.
 
 ## 1.9.31
 

@@ -34,7 +34,7 @@ là lớp hiển thị và tự động hoá.
 
 Mô tả AI và thông báo Telegram cần license **LiteNVR Pro**. ntfy và Webhook JSON miễn phí.
 
-1. Mở [trang bán license](https://litenvr-license.vercel.app), tạo tài khoản bằng
+1. Mở [trang bán license](https://dkore.vndns.io.vn/litenvr), tạo tài khoản bằng
    email hoặc số điện thoại, chọn **Dùng thử 1 ngày** (miễn phí), **7 ngày**
    (50.000đ) hoặc **Vĩnh viễn** (200.000đ).
 2. Thanh toán PayOS, key hiện trong **Tài khoản**.

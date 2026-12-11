@@ -87,7 +87,7 @@ This table is generated automatically from the private release catalog after suc
 | Hanet Camera Bridge | `2.5.2` | stable | `amd64, aarch64` | [Open](hanet_bridge/README.md) |
 | Hanet Camera Bridge Pro | `3.4.3` | stable | `amd64, aarch64` | [Open](hanet_bridge_pro/README.md) |
 | AI Vision Entity Describer | `1.1.3` | stable | `amd64, aarch64` | [Open](hass-ai-vision-addon/README.md) |
-| LiteNVR | `1.9.31` | stable | `amd64, aarch64` | [Open](litenvr_addon/README.md) |
+| LiteNVR | `1.9.32` | stable | `amd64, aarch64` | [Open](litenvr_addon/README.md) |
 | OpenTunnel Remote Access | `0.3.4` | stable | `amd64, aarch64` | [Open](opentunnel/README.md) |
 | PicoClaw | `0.4.4` | stable | `amd64, aarch64` | [Open](picoclaw/README.md) |
 | Rạng Đông Key Helper | `0.3.7` | experimental | `amd64, aarch64` | [Open](rangdong_key_helper/README.md) |

@@ -400,7 +400,7 @@ khởi động lại add-on nếu nó ngừng phản hồi.
 
 ## Bản quyền Pro
 
-- Mở [trang bán license](https://litenvr-license.vercel.app), đăng ký bằng email
+- Mở [trang bán license](https://dkore.vndns.io.vn/litenvr), đăng ký bằng email
   hoặc số điện thoại. Có gói dùng thử 1 ngày, 7 ngày (50.000đ) và vĩnh viễn
   (200.000đ); thanh toán PayOS, key hiện tại mục **Tài khoản**.
 - Trong LiteNVR vào **Cài đặt → Bản quyền**, dán key, bấm **Kích hoạt**, sau đó
