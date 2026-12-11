@@ -2,11 +2,11 @@ ARG BASE_IMAGE=ghcr.io/trankhanhduy2929-beep/litenvr_docker_zimaos:1.9.32
 FROM ${BASE_IMAGE}
 
 ARG BUILD_VERSION=1.9.32
-ARG BUILD_ARCH=amd64
+ARG TARGETARCH
 
 LABEL io.hass.version="${BUILD_VERSION}" \
       io.hass.type="addon" \
-      io.hass.arch="${BUILD_ARCH}" \
+      io.hass.arch="${TARGETARCH}" \
       org.opencontainers.image.title="LiteNVR" \
       org.opencontainers.image.source="https://github.com/trankhanhduy2929-beep/litenvr_docker_zimaos"
 
