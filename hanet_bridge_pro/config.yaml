@@ -1,5 +1,5 @@
 name: Hanet Camera Bridge Pro
-version: 3.4.3
+version: 3.4.4
 slug: hanet_bridge_pro
 description: Kết nối Hanet AI Camera qua MQTT, tự tạo thiết bị và camera cho Home Assistant. Bản PRO sử dụng License Key của Hanet License.
 url: "https://github.com/trankhanhduy2929-beep/my_hass_addon_public"
@@ -16,8 +16,10 @@ map:
   - share:rw
 options:
   license_portal_url: https://hanet-license.vercel.app
+  license_web_url: https://dkore.vndns.io.vn/hanetmqtt
   timezone: Asia/Ho_Chi_Minh
 schema:
   license_portal_url: str
+  license_web_url: str
   timezone: str
 image: "ghcr.io/trankhanhduy2929-beep/hanet_bridge_pro"

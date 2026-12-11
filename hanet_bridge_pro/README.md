@@ -2,14 +2,14 @@
 
 Add-on Home Assistant nhận dữ liệu từ Hanet AI Camera qua MQTT, lưu lịch sử, hiển thị ảnh và tự tạo thiết bị/camera/sensor trong Home Assistant.
 
-Bản `3.4.3` chỉ dùng dữ liệu do camera Hanet gửi. Add-on không tải model, không chạy nhận diện khuôn mặt local và không cần `numpy`, `scipy`, OpenCV hay InsightFace.
+Bản `3.4.4` chỉ dùng dữ liệu do camera Hanet gửi. Add-on không tải model, không chạy nhận diện khuôn mặt local và không cần `numpy`, `scipy`, OpenCV hay InsightFace.
 
 ## Yêu cầu
 
 - Home Assistant có Add-on Store.
 - MQTT broker, ví dụ Mosquitto.
 - Camera Hanet đã cấu hình gửi dữ liệu lên cùng MQTT broker.
-- License Key của Hanet License. Có thể dùng thử 1 ngày, mua gói 1 tháng hoặc vĩnh viễn tại <https://hanet-license.vercel.app>.
+- License Key của Hanet License. Có thể dùng thử 1 ngày, mua gói 1 tháng hoặc vĩnh viễn tại <https://dkore.vndns.io.vn/hanetmqtt>.
 
 ## Cài đặt
 
@@ -49,7 +49,7 @@ Cấu hình được lưu trong add-on, không cần sửa `config.yaml` sau khi
 5. Bấm **Lưu cấu hình**. Add-on tự kết nối lại MQTT, không cần khởi động lại.
 6. Dùng **Sao lưu / phục hồi** trong trang Cài đặt để tải hoặc phục hồi cấu hình JSON. Tệp backup chứa mật khẩu MQTT, hãy cất giữ cẩn thận.
 
-Có thể đổi website license trong phần Configuration của add-on qua tùy chọn `license_portal_url`.
+Có thể đổi website license trong phần Configuration của add-on qua tùy chọn `license_web_url`; địa chỉ API kích hoạt/kiểm tra vẫn dùng `license_portal_url`.
 
 ## Lưu toàn bộ sự kiện MQTT
 
@@ -208,16 +208,17 @@ Add-on có endpoint `/health` và đã cấu hình `watchdog` trong `config.yaml
 
 ### License báo lỗi
 
-- Kiểm tra add-on có truy cập được `https://hanet-license.vercel.app`.
+- Kiểm tra add-on có truy cập được `https://hanet-license.vercel.app` (API license) và `https://dkore.vndns.io.vn/hanetmqtt` (trang tài khoản/mua license).
 - Kiểm tra key còn hạn và chưa gắn với thiết bị khác.
 - Dùng **Installation ID** trong trang License khi cần quản trị viên hỗ trợ reset thiết bị.
 
-## Phạm vi phiên bản 3.4.3
+## Phạm vi phiên bản 3.4.4
 
 - Chỉ xử lý dữ liệu Hanet qua MQTT.
 - Lọc sự kiện FaceID, dùng thời gian/face ID từ payload và chống trùng.
 - Dùng múi giờ cấu hình được, mặc định `Asia/Ho_Chi_Minh`.
 - Có `/health` và watchdog để Home Assistant tự khởi động lại khi cần.
+- Trang tài khoản/mua license mặc định mở DKore `https://dkore.vndns.io.vn/hanetmqtt`; API kích hoạt/kiểm tra vẫn dùng máy chủ Hanet License cũ.
 - Lưu tùy chọn toàn bộ sự kiện MQTT vào SQLite, xem/lọc/xóa/xuất JSONL trong giao diện.
 - Đã bỏ Face Compare, model local, training, thêm người và test AI.
 - Giữ Dashboard, Lịch sử, Cài đặt, License, MQTT Discovery và lưu ảnh/lịch sử.
