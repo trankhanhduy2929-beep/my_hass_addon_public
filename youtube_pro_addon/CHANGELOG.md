@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.22.7 - 2026-12-15
+
+- **Sửa MAIKA không fallback relay khi direct lỗi**: `cast_state_matches()` trước đây coi trạng thái `paused` là đã phát thành công. MAIKA với link direct báo `playing` rồi `paused` ngay, nên add-on tưởng direct đã chạy, không chuyển sang relay MP3, sau đó loa về `idle` và phiên dừng. Nay chỉ `playing`/`buffering` mới tính là bắt đầu phát; direct lỗi sẽ fallback relay (semaphore MP3 đã sửa ở 5.22.6).
+- **Vị trí ước lượng cho MAIKA khi có vị trí rác**: nếu loa không báo `media_duration` (hoặc báo 0) thì luôn dùng vị trí ước lượng theo đồng hồ của phiên cast, kể cả khi `media_position` khác 0/đứng yên; watchdog không cắt nhầm và auto-next vẫn đúng.
+- Kiểm thử: pytest **216 passed, 1 skipped** (thêm test `paused` không tính là bắt đầu, vị trí ước lượng khi raw position khác 0); `node --check` qua; ruff **141** (không thêm mới).
+
 ## 5.22.6 - 2026-12-15
 
 - **Sửa loa MAIKA tự ngắt sau một thời gian**: MAIKA luôn báo `media_position: 0` và không có `media_duration`. Watchdog tưởng luồng đứng yên, phát lại 2 lần rồi dừng hẳn với lỗi “Luồng phát bị đứng nhiều lần”; khi bài hát hết, vị trí 0 không được coi là gần cuối nên không tự chuyển bài. Nay `playback_handle_state` và watchdog dùng vị trí ước lượng theo đồng hồ của phiên cast khi loa không báo vị trí/duration (`tracked_cast_position`), nên không cắt nhầm và tự chuyển bài đúng lúc.
