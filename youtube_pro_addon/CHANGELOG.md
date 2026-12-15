@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.22.8 - 2026-12-15
+
+- **Sửa MAIKA dừng sau khi hết một bài (không tự chuyển bài)**: kiểm chứng trên HA thật với 5.22.7 cho thấy relay MP3 phát đủ ~203 giây rồi MAIKA về `idle`; metadata bài dài 213 giây nên điều kiện `near_end` (thiếu 6 giây) không thỏa, add-on tưởng loa bị ngắt giữa bài và dừng phiên. Nay với thiết bị không báo `media_duration` (`reported_duration <= 0`, như MAIKA), trạng thái `idle` sau khi đang phát được coi là hết luồng và tự chuyển bài kế tiếp.
+- Vẫn giữ nguyên hành vi cũ với thiết bị có báo duration: `idle` giữa bài thì dừng, không tự phát tiếp; TTS/nguồn khác chiếm loa vẫn bị nhận diện qua `id_mismatch` và dừng phiên; lệnh dừng của người dùng (`stop_requested`) vẫn được tôn trọng.
+- Kiểm thử: pytest **218 passed, 1 skipped** (thêm test MAIKA idle sớm vẫn auto-next, thiết bị có duration idle giữa bài thì dừng); `node --check` qua; ruff **141** (không thêm mới).
+
 ## 5.22.7 - 2026-12-15
 
 - **Sửa MAIKA không fallback relay khi direct lỗi**: `cast_state_matches()` trước đây coi trạng thái `paused` là đã phát thành công. MAIKA với link direct báo `playing` rồi `paused` ngay, nên add-on tưởng direct đã chạy, không chuyển sang relay MP3, sau đó loa về `idle` và phiên dừng. Nay chỉ `playing`/`buffering` mới tính là bắt đầu phát; direct lỗi sẽ fallback relay (semaphore MP3 đã sửa ở 5.22.6).
