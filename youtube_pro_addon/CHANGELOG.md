@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.22.6 - 2026-12-15
+
+- **Sửa loa MAIKA tự ngắt sau một thời gian**: MAIKA luôn báo `media_position: 0` và không có `media_duration`. Watchdog tưởng luồng đứng yên, phát lại 2 lần rồi dừng hẳn với lỗi “Luồng phát bị đứng nhiều lần”; khi bài hát hết, vị trí 0 không được coi là gần cuối nên không tự chuyển bài. Nay `playback_handle_state` và watchdog dùng vị trí ước lượng theo đồng hồ của phiên cast khi loa không báo vị trí/duration (`tracked_cast_position`), nên không cắt nhầm và tự chuyển bài đúng lúc.
+- **Sửa rò semaphore luồng MP3**: `RemuxStream.close()` trước đây luôn nhả `_slots` (semaphore video remux) thay vì `self._slots`; 3 lượt tải `/api/media-mp3` hoặc radio HLS là `_audio_slots` cạn vĩnh viễn, các lượt sau nhận 503 “Hệ thống đang bận xử lý luồng phát”. Loa MAIKA khi direct không khởi động sẽ fallback relay MP3 và bị 503 này. Nay nhả đúng semaphore của từng loại luồng; nếu `ffmpeg` không khởi động được (`Popen` lỗi) slot cũng được nhả ngay.
+- Kiểm chứng trên HA thật (5.22.5): log cho thấy `Gửi cast direct/audio/mp4` → `Cast direct did not start; switched to relay` → `Relay mp3 ... 503 Hệ thống đang bận xử lý luồng phát`; state MAIKA khi đang phát luôn `media_position: 0.0`, `media_duration: None`.
+- Kiểm thử: pytest **214 passed, 1 skipped** (thêm test nhả đúng semaphore, vị trí ước lượng MAIKA, auto-next khi idle gần cuối); `node --check` qua; ruff **141** (không thêm mới).
+
 ## 5.22.5 - 2026-12-07
 
 - Sửa chuẩn hóa portal URL có path `/youtubepro` để nút License Center và
