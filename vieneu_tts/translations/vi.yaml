@@ -20,6 +20,11 @@ configuration:
     description: >-
       Số luồng intra-op của ONNX Runtime. 0 = tự động (một nửa số nhân CPU,
       tối đa 8).
+  speed:
+    name: Tốc độ đọc
+    description: >-
+      Hệ số tốc độ đọc, 0.5 đến 2.0 (1.0 = bình thường). v3 Turbo co giãn thời
+      gian giữ nguyên cao độ sau khi sinh; v3 Nano đổi thời lượng sinh trực tiếp.
   download_on_start:
     name: Tải model khi khởi động
     description: >-

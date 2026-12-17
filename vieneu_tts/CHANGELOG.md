@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.5 - 2026-12-17
+
+- Thêm hàng nút **Chèn cảm xúc** trong trang ingress: `[cười]`, `[thở dài]`,
+  `[hắng giọng]`, `[ừm]`, `[shh]`; bấm để chèn đúng vị trí con trỏ trong ô văn
+  bản.
+- Hỗ trợ thêm `[ừm]` (còn nhận `[um]`) và `[shh]` (nhận `[sh]`, `[shhh]`):
+  model v3 Turbo chỉ có token cảm xúc cho `[cười]`, `[thở dài]`, `[hắng giọng]`,
+  nên add-on đổi `[ừm]` → đọc tiếng “ừm” và `[shh]` → đọc tiếng “suỵt” trước khi
+  phonemize (tránh bị đọc thành “s-h-h”).
+- README bổ sung mục tag cảm xúc và lưu ý đâu là token cảm xúc thật của model,
+  đâu là âm thanh đọc thay thế.
+- Thêm option `speed` (0.5–2.0, mặc định 1.0) chỉnh tốc độ đọc: v3 Nano dùng
+  tham số `speed` gốc của SDK; v3 Turbo áp dụng time-stretch WSOLA giữ nguyên
+  cao độ sau khi sinh (khi `speed` khác 1.0, câu được sinh xong rồi mới phát).
+- Trang ingress có thanh trượt **Tốc độ đọc** để nghe thử; Home Assistant dùng
+  option `speed` của add-on.
 ## 0.1.4 - 2026-12-17
 
 - Khớp tên giọng mặc định/giọng yêu cầu không phân biệt hoa-thường, khoảng trắng

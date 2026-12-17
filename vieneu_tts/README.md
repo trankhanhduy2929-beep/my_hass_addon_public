@@ -72,6 +72,7 @@ Mở panel **VieNeu TTS** (ingress) để thử giọng, tải WAV và nhân b�
 | `precision` | `fp32` | Chỉ dùng cho `v3turbo` trên CPU. `fp32` cho chất lượng tốt nhất. `int8` nhanh hơn nhưng cần CPU có VNNI (Alder Lake trở lên); tránh dùng trên i5 gen 7. |
 | `voice` | `Hải Đăng` | Giọng mặc định khi Home Assistant không chỉ định. Tên không có trong mode đang chạy sẽ quay về giọng mặc định của mode (`Hải Đăng` cho turbo, `Minh Quân` cho nano). Có thể đặt tên giọng đã nhân bản. |
 | `threads` | `0` | Số luồng intra-op của ONNX Runtime. `0` = tự động (một nửa số nhân CPU, tối đa 8). |
+| `speed` | `1.0` | Tốc độ đọc, 0.5–2.0 (1.0 = bình thường). `v3turbo` co giãn thời gian giữ nguyên cao độ sau khi sinh; `v3nano` đổi thời lượng sinh trực tiếp. |
 | `download_on_start` | `true` | Tải và làm nóng model ngay khi add-on khởi động. Tắt để tải ở request đầu tiên. |
 | `preload_clone` | `true` | Tải sẵn file graph nhân bản giọng khi khởi động để tạo giọng không cần mạng. Không giữ thêm session trong RAM (session clone được tạo khi cần và giải phóng ngay sau mỗi lần clone). Tắt để tiết kiệm ~70/140 MB đĩa cache; khi đó lần tạo giọng đầu tiên sẽ tải graph từ Hugging Face. |
 
@@ -104,7 +105,21 @@ gửi kèm mỗi request; ngoài ra HA cache audio theo `message + options + eng
 - **v3 Nano (11):** Adam, Ái Hân, Mỹ Duyên, Đức Trí, Hữu Quân, Xuân Tiên, Mai Anh,
   Trúc Ly, Anh Khôi, Minh Quân, Mạnh Dũng.
 
-Tag cảm xúc `[cười]`, `[thở dài]`, `[hắng giọng]` được hỗ trợ trong văn bản.
+### Tag cảm xúc
+
+Chèn trực tiếp trong văn bản, hoặc bấm các nút **Chèn cảm xúc** dưới ô văn bản
+trong trang ingress:
+
+| Tag | Cách xử lý |
+| --- | --- |
+| `[cười]` | Token cảm xúc thật của model (emotion 1). |
+| `[thở dài]` | Token cảm xúc thật của model (emotion 2). |
+| `[hắng giọng]` | Token cảm xúc thật của model (emotion 3). |
+| `[ừm]` (hoặc `[um]`) | Add-on đổi thành chữ “ừm” để model đọc thành tiếng; model chưa có token cảm xúc riêng cho tiếng này. |
+| `[shh]` (hoặc `[sh]`, `[shhh]`) | Add-on đổi thành “suỵt” để model đọc tiếng suỵt; model chưa có token cảm xúc riêng cho tiếng này. |
+
+Tag cảm xúc của model là tính năng thử nghiệm của VieNeu-TTS v3; giọng vẫn tự
+nhiên và phụ thuộc giọng đang chọn.
 
 ## Nhân bản giọng nói
 
@@ -137,7 +152,7 @@ có tạp âm. Clip càng sạch và càng giống giọng đọc mong muốn th
 | GET | `/` | Trang web thử giọng / nhân bản giọng |
 | GET | `/status` | JSON trạng thái model và danh sách giọng |
 | GET | `/health` | `{"ok": true, "status": ...}` |
-| POST | `/synthesize` | JSON `{"text": "...", "voice": "..."}` → trả file WAV |
+| POST | `/synthesize` | JSON `{"text": "...", "voice": "...", "speed": 1.0}` (voice/speed tùy chọn) → trả file WAV |
 | POST | `/clone` | JSON `{"name": "...", "audio_base64": "...", "filename": "...", "denoise": true}` |
 | POST | `/remove_voice` | JSON `{"name": "..."}` |
 
@@ -166,6 +181,19 @@ desktop) chạy nhanh hơn.
   add-on không chạy tổng hợp nên CPU gần như bằng 0.
 - Clip clone dài 3–5 giây và bỏ tick **Khử ồn** (nếu clip sạch) giúp clone nhanh
   hơn (~2,3 giây so với ~6,8 giây trên máy test) và giảm RAM đỉnh.
+
+### Tốc độ đọc
+
+- Đặt option `speed` (0.5–2.0, mặc định `1.0`) rồi **Restart** add-on để đổi tốc
+  độ cho mọi lệnh TTS từ Home Assistant. Wyoming/HA không gửi tham số tốc độ
+  theo từng request nên option này là mức dùng chung.
+- Thanh trượt **Tốc độ đọc** trong trang ingress chỉ dùng để nghe thử; request
+  thử gửi kèm `speed` nhưng không lưu vào options.
+- `v3turbo`: sau khi sinh xong một câu, audio được co giãn thời gian bằng WSOLA
+  (giữ nguyên cao độ giọng). Khi `speed` khác 1.0, câu đó sinh xong mới phát nên
+  mất lợi thế stream từng khung; `speed: 1.0` giữ nguyên hành vi stream.
+- `v3nano`: dùng trực tiếp tham số `speed` của model (đổi thời lượng sinh), vẫn
+  stream theo từng câu.
 
 Thời gian load khi đã cache còn phụ thuộc lần kiểm tra metadata với Hugging Face;
 một lần đo được 30 giây khi mạng chậm. `download_on_start: false` tránh phải chờ

@@ -20,6 +20,12 @@ configuration:
     description: >-
       Number of ONNX Runtime intra-op threads. 0 = automatic (half the CPU
       cores, capped at 8).
+  speed:
+    name: Reading speed
+    description: >-
+      Speech speed multiplier, 0.5 to 2.0 (1.0 = normal). v3 Turbo applies
+      pitch-preserving time-stretch after generation; v3 Nano changes the
+      generated duration natively.
   download_on_start:
     name: Preload model at start
     description: >-
