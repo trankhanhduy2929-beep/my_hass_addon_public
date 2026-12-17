@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3 - 2026-12-17
+
+- Thêm `backup_exclude` cho `hf/*` và `tmp/*`: backup Home Assistant không còn
+  kéo theo cache model 0,6–1 GB; file giọng clone `custom_voices_<mode>.json`
+  vẫn được backup.
+- Thêm `watchdog` trỏ tới `/health` cổng 8099 để Supervisor tự khởi động lại
+  add-on nếu tiến trình treo.
+- Giảm log ồn: hạ logger `httpx2`, `httpcore2`, `huggingface_hub`, `filelock`
+  xuống WARNING; log add-on chỉ còn các dòng cần thiết và cảnh báo lỗi mạng.
 ## 0.1.2 - 2026-12-17
 
 - **Giảm RAM, đặc biệt sau khi nhân bản giọng**: trước đây các session ONNX chỉ

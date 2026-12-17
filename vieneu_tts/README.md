@@ -180,6 +180,10 @@ lúc khởi động.
 
 - `config.yaml` không bật `hassio_api`, `homeassistant_api`, `host_network` hay
   `privileged`.
+- Cache model (`/data/hf`) và thư mục tạm (`/data/tmp`) được loại khỏi backup
+  Home Assistant để backup không phình thêm 0,6–1 GB; giọng clone trong
+  `/data/custom_voices_<mode>.json` vẫn được backup.
+- Watchdog gọi `/health` cổng 8099 để Supervisor tự restart nếu add-on treo.
 - Trang ingress nằm sau lớp xác thực của Home Assistant.
 - Cổng Wyoming 10400 không có xác thực, giống Piper; chỉ dùng trong mạng nội bộ,
   đừng forward ra Internet.
