@@ -18,7 +18,9 @@ nhận vào, kèm trang ingress để thử giọng và nhân bản giọng từ
   thể méo tiếng. Nếu cần nhanh hơn, đổi `mode: v3nano` (chất lượng thấp hơn,
   yếu hơn rõ ở tiếng Anh / song ngữ).
 - RAM trống: khoảng 1,3–1,5 GB cho `v3turbo fp32`; khoảng 0,5–0,6 GB cho
-  `v3nano` (RSS đo trên máy test, chưa tính cache trang của kernel).
+  `v3nano` (RSS đo trên máy test, chưa tính cache trang của kernel). Bật
+  `preload_clone` dùng thêm khoảng 0,1 GB với `v3nano` (với `v3turbo` gần như
+  không tăng RAM lúc rảnh).
 - Mạng tới `huggingface.co` ở lần chạy đầu để tải model (xấp xỉ 0,6 GB cho
   `v3turbo`, 0,3 GB cho `v3nano`; thêm ~0,1 GB khi nhân bản giọng lần đầu). Sau
   đó add-on chạy offline.
@@ -70,6 +72,7 @@ Mở panel **VieNeu TTS** (ingress) để thử giọng, tải WAV và nhân b�
 | `voice` | `Hải Đăng` | Giọng mặc định khi Home Assistant không chỉ định. Tên không có trong mode đang chạy sẽ quay về giọng mặc định của mode (`Hải Đăng` cho turbo, `Minh Quân` cho nano). Có thể đặt tên giọng đã nhân bản. |
 | `threads` | `0` | Số luồng intra-op của ONNX Runtime. `0` = tự động (một nửa số nhân CPU, tối đa 8). |
 | `download_on_start` | `true` | Tải và làm nóng model ngay khi add-on khởi động. Tắt để tải ở request đầu tiên. |
+| `preload_clone` | `true` | Tải và nạp sẵn bộ mã hoá nhân bản giọng khi khởi động để tạo giọng không cần mạng. Tắt để tiết kiệm RAM/dung lượng; khi đó lần tạo giọng đầu tiên sẽ tải thêm từ Hugging Face. |
 
 Sau khi đổi option, bấm **Restart** add-on (Supervisor không tự restart khi lưu
 cấu hình).
@@ -97,8 +100,13 @@ có tạp âm. Clip càng sạch và càng giống giọng đọc mong muốn th
   của add-on nên còn sau khi restart). Xoá bằng nút **Xoá** trong UI.
 - File lưu theo từng mode: đổi `v3turbo` ↔ `v3nano` cần clone lại giọng đó cho
   mode mới.
-- Lần clone đầu tiên tải thêm graph ONNX (khoảng 70 MB cho turbo, 140 MB cho
-  nano) nên chậm hơn các lần sau. Nếu lần đầu lỗi mạng, bấm lại.
+- Với `preload_clone: true` (mặc định), graph nhân bản giọng (khoảng 70 MB cho
+  turbo, 140 MB cho nano) được tải và nạp sẵn ngay khi khởi động, nên lúc tạo
+  giọng không cần mạng và không phải chờ tải. Nếu lúc khởi động mạng/DNS lỗi,
+  UI hiện cảnh báo và lần tạo giọng đầu tiên sẽ thử tải graph lại; thông báo
+  lỗi mạng bằng tiếng Việt thay vì treo.
+- Với `preload_clone: false`, lần clone đầu tiên mới tải graph ONNX (khoảng
+  70 MB cho turbo, 140 MB cho nano) nên chậm hơn các lần sau.
 
 ## API nội bộ (qua ingress)
 
@@ -147,8 +155,11 @@ lúc khởi động.
   trên CPU không có VNNI.
 - **Chọn giọng không có trong mode:** add-on ghi cảnh báo và dùng giọng mặc định
   của mode đó.
-- **Clone lỗi lần đầu:** thường do tải graph ONNX bị gián đoạn; bấm **Tạo giọng**
-  lại. Add-on đã reset trạng thái clone của v3 Nano để lần sau chạy lại từ đầu.
+- **Tạo giọng báo lỗi mạng/DNS:** add-on cần `huggingface.co` một lần để tải
+  graph nhân bản giọng (tự động khi khởi động nếu `preload_clone: true`). Nếu
+  lúc đó DNS/mạng lỗi, UI cảnh báo; kiểm tra DNS của Home Assistant rồi bấm
+  **Tạo giọng** lại (hoặc restart add-on). Add-on đã reset trạng thái clone của
+  v3 Nano để lần sau chạy lại từ đầu.
 
 ## Bảo mật và quyền
 

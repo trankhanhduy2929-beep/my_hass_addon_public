@@ -1,5 +1,5 @@
 name: VieNeu Vietnamese TTS
-version: '0.1.0'
+version: '0.1.1'
 slug: vieneu_tts
 description: Local Vietnamese text-to-speech (VieNeu-TTS v3) via Wyoming protocol
 url: "https://github.com/trankhanhduy2929-beep/my_hass_addon_public"
@@ -21,10 +21,12 @@ options:
   voice: Hải Đăng
   threads: 0
   download_on_start: true
+  preload_clone: true
 schema:
   mode: 'list(v3turbo|v3nano)'
   precision: 'list(fp32|int8)'
   voice: str
   threads: 'int(0,16)'
   download_on_start: bool
+  preload_clone: bool
 image: "ghcr.io/trankhanhduy2929-beep/vieneu_tts"

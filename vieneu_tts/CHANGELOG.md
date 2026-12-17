@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.1 - 2026-12-17
+
+- **Sửa lỗi “Tạo giọng bị lỗi” khi mất DNS/mạng tới Hugging Face**: trước đây
+  `speaker_encoder.onnx` (và các graph clone của v3 Nano) chỉ được tải ở lần
+  nhân bản giọng đầu tiên; nếu mạng/DNS lúc đó lỗi, request treo nhiều phút rồi
+  thất bại. Nay add-on tải trước và giữ sẵn session nhân bản giọng khi khởi
+  động (`preload_clone: true`), nên thao tác tạo giọng không còn cần mạng.
+- Thêm option `preload_clone` (mặc định `true`) để tắt tải trước nếu muốn tiết
+  kiệm RAM/dung lượng.
+- Ghi log bắt đầu/kết thúc mỗi lần tạo giọng; lỗi mạng Hugging Face trả về
+  HTTP 503 với thông báo tiếng Việt rõ ràng thay vì treo hoặc lỗi 500 chung.
+- UI hiển thị cảnh báo khi chưa tải trước được dữ liệu nhân bản giọng và giới
+  hạn thời gian chờ tạo giọng 3 phút.
 ## 0.1.0 - 2026-12-17
 
 - Bản đầu tiên: add-on **VieNeu Vietnamese TTS** dùng VieNeu-TTS v3 chạy CPU

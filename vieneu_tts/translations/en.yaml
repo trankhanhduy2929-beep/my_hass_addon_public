@@ -25,3 +25,9 @@ configuration:
     description: >-
       Download and warm up the model when the add-on starts. Disable to load it
       lazily on the first synthesis request.
+  preload_clone:
+    name: Preload voice cloning
+    description: >-
+      Download and load the voice-cloning encoder at startup so creating a
+      cloned voice works offline afterwards. Adds about 70 MB (Turbo) or
+      140 MB (Nano) on the first run and a small amount of RAM.

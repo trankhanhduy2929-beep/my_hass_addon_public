@@ -25,3 +25,9 @@ configuration:
     description: >-
       Tải và khởi động model ngay khi add-on chạy. Tắt để tải ở request đầu
       tiên.
+  preload_clone:
+    name: Tải trước dữ liệu nhân bản giọng
+    description: >-
+      Tải và nạp bộ mã hoá giọng nói khi khởi động để tạo giọng nhân bản dùng
+      được cả khi mất mạng. Lần đầu tải thêm khoảng 70 MB (Turbo) hoặc 140 MB
+      (Nano) và dùng thêm ít RAM.
