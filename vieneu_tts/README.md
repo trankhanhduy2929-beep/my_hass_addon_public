@@ -124,8 +124,14 @@ nhiên và phụ thuộc giọng đang chọn.
 ## Nhân bản giọng nói
 
 Trong panel ingress, mở mục **Nhân bản giọng nói**, nhập tên giọng và chọn clip
-3–8 giây (WAV, MP3, FLAC, OGG; tối đa 20 MB). Tick **Khử ồn cho clip** nếu clip
-có tạp âm. Clip càng sạch và càng giống giọng đọc mong muốn thì kết quả càng tốt.
+3–8 giây: tải file lên (WAV, MP3, FLAC, OGG; tối đa 20 MB) **hoặc bấm Bắt đầu
+thu để thu trực tiếp từ micro** (tối đa 8 giây, tự chuyển thành WAV mono 16-bit,
+nghe lại trước khi tạo giọng). Tick **Khử ồn cho clip** nếu clip có tạp âm. Clip
+càng sạch và càng giống giọng đọc mong muốn thì kết quả càng tốt.
+
+- Thu micro dùng WebAudio của trình duyệt; trình duyệt chỉ cho phép dùng micro khi
+  Home Assistant mở qua **HTTPS** (hoặc localhost). Nếu đang vào HA bằng HTTP
+  trong LAN, hãy dùng cách tải file hoặc bật HTTPS.
 
 - Server gọi `add_voice()` của SDK: khử ồn, trích speaker embedding và reference
   codes, thêm giọng vào danh sách Wyoming ngay lập tức.
@@ -195,9 +201,12 @@ desktop) chạy nhanh hơn.
 - `v3nano`: dùng trực tiếp tham số `speed` của model (đổi thời lượng sinh), vẫn
   stream theo từng câu.
 
-Thời gian load khi đã cache còn phụ thuộc lần kiểm tra metadata với Hugging Face;
-một lần đo được 30 giây khi mạng chậm. `download_on_start: false` tránh phải chờ
-lúc khởi động.
+**Khởi động nhanh, không cần mạng khi đã có cache:** add-on ưu tiên đọc file model
+trong `/data/hf` trước (`local_files_only=True`), chỉ gọi Hugging Face khi thiếu
+file. Lần đầu tải model (hoặc graph clone còn thiếu) vẫn tải online như bình
+thường; các lần khởi động lại sau đó không gửi request HEAD kiểm tra metadata nên
+không còn chờ 3–30 giây như trước và không bị treo khi DNS lỗi.
+`download_on_start: false` tránh phải chờ lúc khởi động.
 
 - v3 Turbo stream từng khung nên phát được tiếng sớm trong khi vẫn đang sinh câu
   dài. Trên 2 vCPU ảo, RTF xấp xỉ 1 nghĩa là gần real-time.
@@ -219,6 +228,9 @@ lúc khởi động.
   pipeline đang lưu `tts_voice` cũ, automation còn `options.voice` cũ, hoặc HA
   đang trả audio từ cache TTS. Làm theo mục “Đổi giọng mặc định trong Home
   Assistant” ở trên (nhất là chạy `tts.clear_cache`).
+- **Không thu được micro:** trình duyệt chỉ cấp micro cho trang HTTPS (hoặc
+  localhost) và cần quyền micro; kiểm tra đang mở HA bằng HTTPS và cho phép quyền
+  micro cho trang, hoặc dùng ô chọn file clip mẫu.
 - **Tạo giọng báo lỗi mạng/DNS:** add-on cần `huggingface.co` một lần để tải
   graph nhân bản giọng (tự động khi khởi động nếu `preload_clone: true`). Nếu
   lúc đó DNS/mạng lỗi, UI cảnh báo; kiểm tra DNS của Home Assistant rồi bấm

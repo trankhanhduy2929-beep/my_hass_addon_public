@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.6 - 2026-12-17
+
+- **Khởi động nhanh, không phụ thuộc mạng khi đã có cache**: bọc
+  `huggingface_hub.hf_hub_download` để ưu tiên đọc cache trong `/data/hf`
+  (`local_files_only=True`) trước, chỉ gọi mạng khi file chưa có. Các lần khởi
+  động lại không còn hàng chục request HEAD tới Hugging Face (trước đây tốn
+  3–30 giây tuỳ mạng, DNS lỗi là chờ lâu); lần đầu tải model hoặc graph clone
+  còn thiếu vẫn tải online bình thường.
+- **Thu clip mẫu trực tiếp trong trang ingress**: nút **Bắt đầu thu / Dừng thu**
+  dùng micro trình duyệt (WebAudio), tối đa 8 giây, tự chuyển thành WAV mono
+  16-bit, nghe lại trước khi tạo giọng. Không cần chuẩn bị file trước. Cần mở
+  Home Assistant qua HTTPS (hoặc localhost) để trình duyệt cho phép dùng micro;
+  vẫn giữ cách tải file WAV/MP3/FLAC/OGG như cũ.
+- README bổ sung hướng dẫn thu micro và cơ chế cache khi khởi động.
 ## 0.1.5 - 2026-12-17
 
 - Thêm hàng nút **Chèn cảm xúc** trong trang ingress: `[cười]`, `[thở dài]`,
