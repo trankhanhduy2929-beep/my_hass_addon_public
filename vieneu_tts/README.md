@@ -1,0 +1,164 @@
+# VieNeu Vietnamese TTS cho Home Assistant
+
+Add-on Home Assistant đọc văn bản tiếng Việt bằng VieNeu-TTS v3 chạy trên CPU.
+Add-on mở Wyoming TTS server để tích hợp **Wyoming** có sẵn của Home Assistant
+nhận vào, kèm trang ingress để thử giọng và nhân bản giọng từ clip mẫu.
+
+- Model: VieNeu-TTS v3 Turbo (48 kHz, 25 giọng dựng sẵn) hoặc v3 Nano (24 kHz, 11 giọng)
+- Chạy ONNX Runtime trên CPU, không cần GPU hay PyTorch
+- Giao thức: Wyoming (cổng 10400) + web ingress (cổng 8099)
+- Không cần custom component, không cần quyền Supervisor
+- Kiến trúc image: `amd64`, `aarch64`
+
+## Yêu cầu
+
+- Home Assistant OS hoặc Supervised (cài dạng add-on).
+- CPU: dùng mặc định `v3turbo` + `precision: fp32`. Với i5 gen 7, **không dùng
+  `int8`**: int8 cần CPU có VNNI (Alder Lake trở lên); i5 gen 7 không có nên có
+  thể méo tiếng. Nếu cần nhanh hơn, đổi `mode: v3nano` (chất lượng thấp hơn,
+  yếu hơn rõ ở tiếng Anh / song ngữ).
+- RAM trống: khoảng 1,3–1,5 GB cho `v3turbo fp32`; khoảng 0,5–0,6 GB cho
+  `v3nano` (RSS đo trên máy test, chưa tính cache trang của kernel).
+- Mạng tới `huggingface.co` ở lần chạy đầu để tải model (xấp xỉ 0,6 GB cho
+  `v3turbo`, 0,3 GB cho `v3nano`; thêm ~0,1 GB khi nhân bản giọng lần đầu). Sau
+  đó add-on chạy offline.
+
+## Cài đặt
+
+Repo private là nguồn phát triển; add-on được build image và đồng bộ metadata
+sang repo public sau khi CI chạy xong.
+
+1. Trong Home Assistant: **Cài đặt → Add-ons → Add-on Store → ⋮ → Repositories**,
+   thêm URL:
+
+   ```text
+   https://github.com/trankhanhduy2929-beep/my_hass_addon_public
+   ```
+
+2. Tải lại trang Add-on Store, cài **VieNeu Vietnamese TTS**, bấm **Start**, mở
+   tab **Log** và chờ dòng `Model ready` / `Warm-up complete`. Lần đầu tải model
+   có thể mất vài phút tùy tốc độ mạng.
+3. Vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Wyoming**:
+   - Host: `local-vieneu_tts`
+   - Port: `10400`
+
+   Nếu HA Core không phân giải được hostname trên, dùng IP của Home Assistant;
+   cổng 10400 đã được map ra host.
+4. Home Assistant tạo entity `tts.vieneu_tts`. Gọi thử:
+
+   ```yaml
+   action: tts.speak
+   target:
+     entity_id: tts.vieneu_tts
+   data:
+     media_player_entity_id: media_player.loa_phong_khach
+     message: Xin chào, đã đến giờ uống nước.
+     options:
+       voice: Hải Đăng
+   ```
+
+   Trong **Assist**, chọn `tts.vieneu_tts` ở phần Text-to-speech của pipeline.
+
+Mở panel **VieNeu TTS** (ingress) để thử giọng, tải WAV và nhân bản giọng.
+
+## Options
+
+| Option | Mặc định | Mô tả |
+| --- | --- | --- |
+| `mode` | `v3turbo` | `v3turbo` (48 kHz, 25 giọng, chất lượng tốt nhất) hoặc `v3nano` (24 kHz, 11 giọng, nhanh hơn trên CPU yếu). |
+| `precision` | `fp32` | Chỉ dùng cho `v3turbo` trên CPU. `fp32` cho chất lượng tốt nhất. `int8` nhanh hơn nhưng cần CPU có VNNI (Alder Lake trở lên); tránh dùng trên i5 gen 7. |
+| `voice` | `Hải Đăng` | Giọng mặc định khi Home Assistant không chỉ định. Tên không có trong mode đang chạy sẽ quay về giọng mặc định của mode (`Hải Đăng` cho turbo, `Minh Quân` cho nano). Có thể đặt tên giọng đã nhân bản. |
+| `threads` | `0` | Số luồng intra-op của ONNX Runtime. `0` = tự động (một nửa số nhân CPU, tối đa 8). |
+| `download_on_start` | `true` | Tải và làm nóng model ngay khi add-on khởi động. Tắt để tải ở request đầu tiên. |
+
+Sau khi đổi option, bấm **Restart** add-on (Supervisor không tự restart khi lưu
+cấu hình).
+
+## Giọng dựng sẵn
+
+- **v3 Turbo (25):** Adam bựa, Trúc Ly, Thiện Minh, Mai Anh, Hải Đăng, Thùy Dung,
+  Thiền Tâm Đức, Ngọc Huyền, Quang Sơn, Ngọc Trân, Minh Đức, Phạm Tuyên,
+  Thái Sơn, Xuân Vĩnh, Thanh Bình, Ngọc Linh, Đoan Trang, Thục Đoan,
+  Minh Triết, Mỹ Duyên, Quỳnh Anh, Đức Trí, Kim Thanh, Adam, Quốc Tuấn.
+- **v3 Nano (11):** Adam, Ái Hân, Mỹ Duyên, Đức Trí, Hữu Quân, Xuân Tiên, Mai Anh,
+  Trúc Ly, Anh Khôi, Minh Quân, Mạnh Dũng.
+
+Tag cảm xúc `[cười]`, `[thở dài]`, `[hắng giọng]` được hỗ trợ trong văn bản.
+
+## Nhân bản giọng nói
+
+Trong panel ingress, mở mục **Nhân bản giọng nói**, nhập tên giọng và chọn clip
+3–8 giây (WAV, MP3, FLAC, OGG; tối đa 20 MB). Tick **Khử ồn cho clip** nếu clip
+có tạp âm. Clip càng sạch và càng giống giọng đọc mong muốn thì kết quả càng tốt.
+
+- Server gọi `add_voice()` của SDK: khử ồn, trích speaker embedding và reference
+  codes, thêm giọng vào danh sách Wyoming ngay lập tức.
+- Giọng nhân bản lưu trong `/data/custom_voices_<mode>.json` (nằm trong `/data`
+  của add-on nên còn sau khi restart). Xoá bằng nút **Xoá** trong UI.
+- File lưu theo từng mode: đổi `v3turbo` ↔ `v3nano` cần clone lại giọng đó cho
+  mode mới.
+- Lần clone đầu tiên tải thêm graph ONNX (khoảng 70 MB cho turbo, 140 MB cho
+  nano) nên chậm hơn các lần sau. Nếu lần đầu lỗi mạng, bấm lại.
+
+## API nội bộ (qua ingress)
+
+| Method | Path | Mô tả |
+| --- | --- | --- |
+| GET | `/` | Trang web thử giọng / nhân bản giọng |
+| GET | `/status` | JSON trạng thái model và danh sách giọng |
+| GET | `/health` | `{"ok": true, "status": ...}` |
+| POST | `/synthesize` | JSON `{"text": "...", "voice": "..."}` → trả file WAV |
+| POST | `/clone` | JSON `{"name": "...", "audio_base64": "...", "filename": "...", "denoise": true}` |
+| POST | `/remove_voice` | JSON `{"name": "..."}` |
+
+Wyoming dùng cổng 10400: `Describe`, `Synthesize`, và stream
+`SynthesizeStart`/`SynthesizeChunk`/`SynthesizeStop`/`SynthesizeStopped`. Server
+trả PCM 16-bit mono (48 kHz với turbo, 24 kHz với nano). Các request tổng hợp
+được xếp hàng và chạy lần lượt để không vượt RAM của máy CPU.
+
+## Hiệu năng đo trên máy test
+
+Máy lab: i5-7500, 2 vCPU ảo, 3,8 GB RAM, Debian, Python 3.13, ONNX Runtime
+1.32.0, model đã cache sẵn. Số liệu chỉ để tham khảo; CPU 4 nhân thật (i5-7500
+desktop) chạy nhanh hơn.
+
+| Chế độ | Load model (cache) | TTFA | RTF | RSS |
+| --- | --- | --- | --- | --- |
+| v3turbo fp32 | 7–9 giây | 0,60–0,71 giây | 1,0–1,26 | ~1,3 GB |
+| v3nano | 2,7–3,4 giây | bằng thời gian cả câu (không stream từng khung) | ~0,76 | ~0,5 GB |
+
+Thời gian load khi đã cache còn phụ thuộc lần kiểm tra metadata với Hugging Face;
+một lần đo được 30 giây khi mạng chậm. `download_on_start: false` tránh phải chờ
+lúc khởi động.
+
+- v3 Turbo stream từng khung nên phát được tiếng sớm trong khi vẫn đang sinh câu
+  dài. Trên 2 vCPU ảo, RTF xấp xỉ 1 nghĩa là gần real-time.
+- v3 Nano nhanh hơn nhưng `infer_stream` chỉ trả về từng câu hoàn chỉnh.
+
+## Xử lý sự cố
+
+- **Wyoming báo không kết nối được:** xem log add-on, tìm dòng
+  `Wyoming TTS listening on 0.0.0.0:10400`. Kiểm tra host `local-vieneu_tts`,
+  port `10400`. Server trả lời `Describe` ngay khi model còn đang tải; request
+  tổng hợp sẽ chờ đến khi model sẵn sàng.
+- **Model không tải được:** thường do mạng tới Hugging Face. Xem log, kiểm tra
+  mạng của Home Assistant rồi restart add-on hoặc bấm **Đọc thử** để thử lại.
+- **Tiếng bị méo/rè:** kiểm tra `precision`; đổi về `fp32` nếu đang dùng `int8`
+  trên CPU không có VNNI.
+- **Chọn giọng không có trong mode:** add-on ghi cảnh báo và dùng giọng mặc định
+  của mode đó.
+- **Clone lỗi lần đầu:** thường do tải graph ONNX bị gián đoạn; bấm **Tạo giọng**
+  lại. Add-on đã reset trạng thái clone của v3 Nano để lần sau chạy lại từ đầu.
+
+## Bảo mật và quyền
+
+- `config.yaml` không bật `hassio_api`, `homeassistant_api`, `host_network` hay
+  `privileged`.
+- Trang ingress nằm sau lớp xác thực của Home Assistant.
+- Cổng Wyoming 10400 không có xác thực, giống Piper; chỉ dùng trong mạng nội bộ,
+  đừng forward ra Internet.
+- Văn bản và clip xử lý cục bộ. Add-on tắt telemetry Hugging Face
+  (`HF_HUB_DISABLE_TELEMETRY=1`). Lần chạy đầu vẫn cần gửi request HTTP tới
+  `huggingface.co` để tải file model.
+- VieNeu-TTS upstream dùng giấy phép Apache-2.0:
+  <https://github.com/pnnbao97/VieNeu-TTS>.

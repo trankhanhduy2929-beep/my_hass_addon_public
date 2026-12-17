@@ -1,0 +1,27 @@
+configuration:
+  mode:
+    name: Model
+    description: >-
+      v3turbo (48 kHz, 25 preset voices, best quality) or v3nano (24 kHz, 11
+      preset voices, faster on weak CPUs).
+  precision:
+    name: CPU precision (v3 Turbo)
+    description: >-
+      fp32 for best quality (recommended, including Intel 7th gen CPUs). int8
+      is faster but requires a CPU with VNNI (Alder Lake or newer); on older
+      CPUs it can produce garbled audio.
+  voice:
+    name: Default voice
+    description: >-
+      Default preset voice name used when Home Assistant does not specify one.
+      Unknown names fall back to the model default.
+  threads:
+    name: ONNX threads
+    description: >-
+      Number of ONNX Runtime intra-op threads. 0 = automatic (half the CPU
+      cores, capped at 8).
+  download_on_start:
+    name: Preload model at start
+    description: >-
+      Download and warm up the model when the add-on starts. Disable to load it
+      lazily on the first synthesis request.

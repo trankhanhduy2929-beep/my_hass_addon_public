@@ -1,0 +1,27 @@
+configuration:
+  mode:
+    name: Model
+    description: >-
+      v3turbo (48 kHz, 25 giọng dựng sẵn, chất lượng tốt nhất) hoặc v3nano
+      (24 kHz, 11 giọng, nhanh hơn trên CPU yếu).
+  precision:
+    name: Độ chính xác CPU (v3 Turbo)
+    description: >-
+      fp32 cho chất lượng tốt nhất (khuyến nghị, kể cả CPU Intel gen 7). int8
+      nhanh hơn nhưng cần CPU có VNNI (Alder Lake trở lên); trên CPU cũ có thể
+      bị méo tiếng.
+  voice:
+    name: Giọng mặc định
+    description: >-
+      Tên giọng dựng sẵn dùng khi Home Assistant không chỉ định giọng. Tên
+      không hợp lệ sẽ quay về giọng mặc định của model.
+  threads:
+    name: Số luồng ONNX
+    description: >-
+      Số luồng intra-op của ONNX Runtime. 0 = tự động (một nửa số nhân CPU,
+      tối đa 8).
+  download_on_start:
+    name: Tải model khi khởi động
+    description: >-
+      Tải và khởi động model ngay khi add-on chạy. Tắt để tải ở request đầu
+      tiên.

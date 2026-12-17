@@ -1,0 +1,30 @@
+name: VieNeu Vietnamese TTS
+version: '0.1.0'
+slug: vieneu_tts
+description: Local Vietnamese text-to-speech (VieNeu-TTS v3) via Wyoming protocol
+url: "https://github.com/trankhanhduy2929-beep/my_hass_addon_public"
+arch:
+  - amd64
+  - aarch64
+init: false
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:account-voice
+panel_title: VieNeu TTS
+ports:
+  10400/tcp: 10400
+ports_description:
+  10400/tcp: Wyoming TTS API
+options:
+  mode: v3turbo
+  precision: fp32
+  voice: Hải Đăng
+  threads: 0
+  download_on_start: true
+schema:
+  mode: 'list(v3turbo|v3nano)'
+  precision: 'list(fp32|int8)'
+  voice: str
+  threads: 'int(0,16)'
+  download_on_start: bool
+image: "ghcr.io/trankhanhduy2929-beep/vieneu_tts"
