@@ -78,6 +78,23 @@ Mở panel **VieNeu TTS** (ingress) để thử giọng, tải WAV và nhân b�
 Sau khi đổi option, bấm **Restart** add-on (Supervisor không tự restart khi lưu
 cấu hình).
 
+### Đổi giọng mặc định trong Home Assistant
+
+Option `voice` của add-on chỉ dùng khi Home Assistant **không gửi kèm giọng cụ
+thể**. Home Assistant lưu giọng đã chọn trong Assist pipeline (`tts_voice`) và
+gửi kèm mỗi request; ngoài ra HA cache audio theo `message + options + engine`:
+
+1. Trong add-on: đặt `voice: hamy` (trùng tên giọng clone, không phân biệt
+   hoa/thường), **Restart** add-on. Dòng trạng thái trang ingress hiển thị
+   `mặc định: hamy` khi add-on đã nhận đúng.
+2. Vào **Cài đặt → Trợ lý giọng nói (Voice assistants)** → mở pipeline đang
+   dùng → phần **Text-to-speech / Voice** → chọn `hamy` (hoặc giọng mới) → Lưu.
+3. Với automation gọi `tts.speak`: nếu có `options.voice: <giọng cũ>` thì đổi
+   sang `hamy` hoặc bỏ hẳn `options.voice`.
+4. Xoá cache TTS của HA để các câu cũ không phát lại giọng cũ: **Công cụ dành
+   cho nhà phát triển → Hành động** chạy `tts.clear_cache` (hoặc xoá các file
+   trong thư mục `tts` của thư mục cấu hình HA).
+
 ## Giọng dựng sẵn
 
 - **v3 Turbo (25):** Adam bựa, Trúc Ly, Thiện Minh, Mai Anh, Hải Đăng, Thùy Dung,
@@ -170,6 +187,10 @@ lúc khởi động.
   trên CPU không có VNNI.
 - **Chọn giọng không có trong mode:** add-on ghi cảnh báo và dùng giọng mặc định
   của mode đó.
+- **Đã đổi giọng mặc định trong add-on nhưng HA vẫn đọc giọng cũ:** HA Assist
+  pipeline đang lưu `tts_voice` cũ, automation còn `options.voice` cũ, hoặc HA
+  đang trả audio từ cache TTS. Làm theo mục “Đổi giọng mặc định trong Home
+  Assistant” ở trên (nhất là chạy `tts.clear_cache`).
 - **Tạo giọng báo lỗi mạng/DNS:** add-on cần `huggingface.co` một lần để tải
   graph nhân bản giọng (tự động khi khởi động nếu `preload_clone: true`). Nếu
   lúc đó DNS/mạng lỗi, UI cảnh báo; kiểm tra DNS của Home Assistant rồi bấm

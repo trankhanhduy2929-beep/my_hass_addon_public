@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.4 - 2026-12-17
+
+- Khớp tên giọng mặc định/giọng yêu cầu không phân biệt hoa-thường, khoảng trắng
+  thừa và chuẩn hoá Unicode NFC (ví dụ `Hamy` khớp giọng clone `hamy`), tránh việc
+  option `voice` không khớp tên giọng clone rồi âm thầm quay về giọng cũ.
+- Trang ingress hiển thị giọng mặc định đang áp dụng (`mặc định: <tên>`) trong
+  dòng trạng thái để kiểm tra nhanh, và ghi chú cách đổi giọng trong HA Assist
+  pipeline / xoá cache TTS HA.
+- README thêm mục hướng dẫn đổi giọng mặc định trong Home Assistant (pipeline
+  `tts_voice`, `options.voice` trong `tts.speak` và action `tts.clear_cache`).
 ## 0.1.3 - 2026-12-17
 
 - Thêm `backup_exclude` cho `hf/*` và `tmp/*`: backup Home Assistant không còn
