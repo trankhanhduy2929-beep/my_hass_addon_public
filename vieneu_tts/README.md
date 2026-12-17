@@ -17,10 +17,11 @@ nhận vào, kèm trang ingress để thử giọng và nhân bản giọng từ
   `int8`**: int8 cần CPU có VNNI (Alder Lake trở lên); i5 gen 7 không có nên có
   thể méo tiếng. Nếu cần nhanh hơn, đổi `mode: v3nano` (chất lượng thấp hơn,
   yếu hơn rõ ở tiếng Anh / song ngữ).
-- RAM trống: khoảng 1,3–1,5 GB cho `v3turbo fp32`; khoảng 0,5–0,6 GB cho
-  `v3nano` (RSS đo trên máy test, chưa tính cache trang của kernel). Bật
-  `preload_clone` dùng thêm khoảng 0,1 GB với `v3nano` (với `v3turbo` gần như
-  không tăng RAM lúc rảnh).
+- RAM trống: khoảng 1,25–1,3 GB cho `v3turbo fp32`; khoảng 0,42–0,45 GB cho
+  `v3nano` (RSS ổn định đo trên máy test, chưa tính cache trang của kernel).
+  Lúc clone giọng có khử ồn, RAM đỉnh tăng tạm thời (~1,7 GB với turbo, ~0,88 GB
+  với nano) rồi trả lại ngay sau khi clone xong. Clip sạch và bỏ tick **Khử ồn**
+  sẽ giảm đáng kể RAM đỉnh và thời gian clone.
 - Mạng tới `huggingface.co` ở lần chạy đầu để tải model (xấp xỉ 0,6 GB cho
   `v3turbo`, 0,3 GB cho `v3nano`; thêm ~0,1 GB khi nhân bản giọng lần đầu). Sau
   đó add-on chạy offline.
@@ -72,7 +73,7 @@ Mở panel **VieNeu TTS** (ingress) để thử giọng, tải WAV và nhân b�
 | `voice` | `Hải Đăng` | Giọng mặc định khi Home Assistant không chỉ định. Tên không có trong mode đang chạy sẽ quay về giọng mặc định của mode (`Hải Đăng` cho turbo, `Minh Quân` cho nano). Có thể đặt tên giọng đã nhân bản. |
 | `threads` | `0` | Số luồng intra-op của ONNX Runtime. `0` = tự động (một nửa số nhân CPU, tối đa 8). |
 | `download_on_start` | `true` | Tải và làm nóng model ngay khi add-on khởi động. Tắt để tải ở request đầu tiên. |
-| `preload_clone` | `true` | Tải và nạp sẵn bộ mã hoá nhân bản giọng khi khởi động để tạo giọng không cần mạng. Tắt để tiết kiệm RAM/dung lượng; khi đó lần tạo giọng đầu tiên sẽ tải thêm từ Hugging Face. |
+| `preload_clone` | `true` | Tải sẵn file graph nhân bản giọng khi khởi động để tạo giọng không cần mạng. Không giữ thêm session trong RAM (session clone được tạo khi cần và giải phóng ngay sau mỗi lần clone). Tắt để tiết kiệm ~70/140 MB đĩa cache; khi đó lần tạo giọng đầu tiên sẽ tải graph từ Hugging Face. |
 
 Sau khi đổi option, bấm **Restart** add-on (Supervisor không tự restart khi lưu
 cấu hình).
@@ -100,11 +101,15 @@ có tạp âm. Clip càng sạch và càng giống giọng đọc mong muốn th
   của add-on nên còn sau khi restart). Xoá bằng nút **Xoá** trong UI.
 - File lưu theo từng mode: đổi `v3turbo` ↔ `v3nano` cần clone lại giọng đó cho
   mode mới.
-- Với `preload_clone: true` (mặc định), graph nhân bản giọng (khoảng 70 MB cho
-  turbo, 140 MB cho nano) được tải và nạp sẵn ngay khi khởi động, nên lúc tạo
-  giọng không cần mạng và không phải chờ tải. Nếu lúc khởi động mạng/DNS lỗi,
-  UI hiện cảnh báo và lần tạo giọng đầu tiên sẽ thử tải graph lại; thông báo
-  lỗi mạng bằng tiếng Việt thay vì treo.
+- Với `preload_clone: true` (mặc định), file graph nhân bản giọng (khoảng
+  70 MB cho turbo, 140 MB cho nano) được tải sẵn ngay khi khởi động, nên lúc
+  tạo giọng không cần mạng và không phải chờ tải. Nếu lúc khởi động mạng/DNS
+  lỗi, UI hiện cảnh báo và lần tạo giọng đầu tiên sẽ thử tải graph lại; thông
+  báo lỗi mạng bằng tiếng Việt thay vì treo.
+- Session ONNX dùng để clone được tạo khi cần, chạy xong được giải phóng ngay
+  (kèm trả bộ nhớ về hệ điều hành) nên RAM không tăng dần sau mỗi lần clone.
+  Với clip đã sạch, bỏ tick **Khử ồn cho clip** để clone nhanh hơn và giảm RAM
+  đỉnh.
 - Với `preload_clone: false`, lần clone đầu tiên mới tải graph ONNX (khoảng
   70 MB cho turbo, 140 MB cho nano) nên chậm hơn các lần sau.
 
@@ -124,16 +129,26 @@ Wyoming dùng cổng 10400: `Describe`, `Synthesize`, và stream
 trả PCM 16-bit mono (48 kHz với turbo, 24 kHz với nano). Các request tổng hợp
 được xếp hàng và chạy lần lượt để không vượt RAM của máy CPU.
 
-## Hiệu năng đo trên máy test
+## Hiệu năng và RAM/CPU
 
 Máy lab: i5-7500, 2 vCPU ảo, 3,8 GB RAM, Debian, Python 3.13, ONNX Runtime
 1.32.0, model đã cache sẵn. Số liệu chỉ để tham khảo; CPU 4 nhân thật (i5-7500
 desktop) chạy nhanh hơn.
 
-| Chế độ | Load model (cache) | TTFA | RTF | RSS |
-| --- | --- | --- | --- | --- |
-| v3turbo fp32 | 7–9 giây | 0,60–0,71 giây | 1,0–1,26 | ~1,3 GB |
-| v3nano | 2,7–3,4 giây | bằng thời gian cả câu (không stream từng khung) | ~0,76 | ~0,5 GB |
+| Chế độ | Load model (cache) | TTFA | RTF | RSS ổn định | RSS đỉnh lúc clone (có khử ồn) |
+| --- | --- | --- | --- | --- | --- |
+| v3turbo fp32 | 7–9 giây | 0,60–0,71 giây | 1,0–1,26 | ~1,25–1,29 GB | ~1,7 GB (tạm thời) |
+| v3nano | 2,7–3,4 giây | bằng thời gian cả câu (không stream từng khung) | ~0,76 | ~0,42–0,45 GB | ~0,88 GB (tạm thời) |
+
+- RAM ổn định không tăng sau khi clone: session clone được giải phóng ngay sau
+  mỗi lần tạo giọng.
+- Muốn giảm RAM mạnh nhất: đổi `mode: v3nano` (khoảng 0,45 GB thay vì 1,25 GB,
+  đồng thời nhanh hơn trên CPU; đổi lại chất lượng thấp hơn, yếu tiếng Anh hơn).
+- Giới hạn CPU: đặt `threads: 1` để mỗi lần tổng hợp chỉ dùng 1 nhân (chậm hơn
+  khoảng 1,5–2 lần nhưng để CPU rảnh cho việc khác), hoặc `threads: 2`. Khi rảnh
+  add-on không chạy tổng hợp nên CPU gần như bằng 0.
+- Clip clone dài 3–5 giây và bỏ tick **Khử ồn** (nếu clip sạch) giúp clone nhanh
+  hơn (~2,3 giây so với ~6,8 giây trên máy test) và giảm RAM đỉnh.
 
 Thời gian load khi đã cache còn phụ thuộc lần kiểm tra metadata với Hugging Face;
 một lần đo được 30 giây khi mạng chậm. `download_on_start: false` tránh phải chờ

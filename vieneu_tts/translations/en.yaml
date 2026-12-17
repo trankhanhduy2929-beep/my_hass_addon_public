@@ -28,6 +28,7 @@ configuration:
   preload_clone:
     name: Preload voice cloning
     description: >-
-      Download and load the voice-cloning encoder at startup so creating a
-      cloned voice works offline afterwards. Adds about 70 MB (Turbo) or
-      140 MB (Nano) on the first run and a small amount of RAM.
+      Download the voice-cloning graph files at startup so creating a cloned
+      voice works offline afterwards. Adds about 70 MB (Turbo) or 140 MB (Nano)
+      of disk cache on the first run; cloning sessions are created on demand
+      and released right after each clone, so they do not stay in RAM.

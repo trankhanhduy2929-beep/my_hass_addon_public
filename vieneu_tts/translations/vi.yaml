@@ -28,6 +28,7 @@ configuration:
   preload_clone:
     name: Tải trước dữ liệu nhân bản giọng
     description: >-
-      Tải và nạp bộ mã hoá giọng nói khi khởi động để tạo giọng nhân bản dùng
-      được cả khi mất mạng. Lần đầu tải thêm khoảng 70 MB (Turbo) hoặc 140 MB
-      (Nano) và dùng thêm ít RAM.
+      Tải sẵn file graph nhân bản giọng khi khởi động để tạo giọng dùng được cả
+      khi mất mạng. Lần đầu chiếm thêm khoảng 70 MB (Turbo) hoặc 140 MB (Nano)
+      đĩa cache; session nhân bản được tạo khi cần và giải phóng ngay sau mỗi
+      lần clone nên không giữ RAM.

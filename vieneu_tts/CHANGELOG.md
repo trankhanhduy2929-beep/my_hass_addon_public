@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.2 - 2026-12-17
+
+- **Giảm RAM, đặc biệt sau khi nhân bản giọng**: trước đây các session ONNX chỉ
+  dùng lúc clone (speaker encoder, denoiser, codec encoder và 3 graph clone của
+  v3 Nano) được giữ lại vĩnh viễn, làm RSS tăng ~400–450 MB với v3 Turbo (từ
+  ~1,33 GB lên ~1,77 GB) và ~110 MB với v3 Nano. Nay add-on chỉ tải/kiểm tra
+  file graph lúc khởi động (`preload_clone`), tạo session clone có tắt memory
+  arena khi cần, rồi giải phóng session + `gc.collect()` + `malloc_trim(0)` sau
+  mỗi lần clone. Đo lại trên máy test: v3 Turbo ~1,24–1,29 GB ổn định (không
+  còn tăng lên 1,77 GB); v3 Nano ~0,42–0,45 GB ổn định; RAM đỉnh lúc clone chỉ
+  tăng tạm thời rồi trả lại.
+- Bỏ session denoiser mà SDK nạp sẵn lúc load model (tiết kiệm ~90 MB RAM với
+  v3 Turbo); denoiser được tạo lại từ file cache khi clone có bật khử ồn.
+- Session clone dùng `enable_cpu_mem_arena=False`, `enable_mem_pattern=False`,
+  tắt spinning và giới hạn cùng số luồng với model để giảm RAM/CPU lúc clone.
+- UI gợi ý bỏ tick **Khử ồn** với clip sạch để clone nhanh hơn, tốn ít RAM hơn.
 ## 0.1.1 - 2026-12-17
 
 - **Sửa lỗi “Tạo giọng bị lỗi” khi mất DNS/mạng tới Hugging Face**: trước đây
