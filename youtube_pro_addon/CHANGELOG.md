@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.24.0 - 2026-12-22
+
+- **Chọn chất lượng âm thanh NCT**: thêm bộ chọn trong tab NCT (Tự động ưu tiên 320kbps / 128kbps / 320kbps / Lossless FLAC nếu tài khoản VIP có quyền), lưu tùy chọn ở `/data/nct_settings.json`; client chọn đúng loại nếu NCT trả về, tự hạ về mức thấp hơn khi tài khoản không có quyền lossless.
+- **Xem MV NhacCuaTui**: dùng endpoint `/api/v1/video/detail/<videoKey>` của NCT Flow, thêm `video_url` cho bài có `videoKey`; nút **Xem MV** trên hàng bài NCT phát mp4 progressive qua relay (hỗ trợ Range), dùng chung trình phát video, fallback audio khi cast tới thiết bị chỉ phát tiếng.
+- **Hiệu ứng âm thanh / trình phát (bản nguyên bản, không sao chép asset app gốc)**: thêm preset EQ/DSP bằng Web Audio API (Phẳng, Bass Boost, Vocal rõ, Pop, Rock, Jazz, Classical, Nghe đêm, Live/Hall có reverb, AutoEQ cân bằng, 3D/Wide) kèm preamp chống clip, lưu preset trong localStorage; thêm bật/tắt **Sóng nhạc** (AnalyserNode + canvas) trong thanh trình phát. Chỉ áp dụng cho phát trên trình duyệt, không áp cho cast/loa.
+- **Không hỗ trợ** đăng nhập Google của app NCT Flow (không dùng OAuth client của app bên thứ ba để giả lập đăng nhập) và không sao chép DSP/HRTF/preset có bản quyền từ APK; chỉ dùng tài khoản NCT trực tiếp.
+- Kiểm thử: pytest **232 passed, 1 skipped** (thêm test quality route/preference, video_url, resolve MV, dispatch video API, contract UI DSP/MV); `node --check` qua; ruff **141** (không thêm mới). Live: video detail + resolve 720p mp4 HTTP 206; UI smoke 390px: đổi chất lượng, mở rộng trình phát, đổi preset bass (gain áp 6dB), bật sóng nhạc (canvas hiển thị), gửi yêu cầu resolve MV đúng `video_url`, 0 lỗi JS.
+
 ## 5.23.0 - 2026-12-22
 
 - **Sửa NhacCuaTui (NCT) dùng API mới của NCT Flow**: API cũ `graph.nhaccuatui.com` không còn phản hồi; client chuyển sang `https://graph.nct.vn/api/...` (kèm chữ ký HMAC/MD5 theo giao thức NCT Flow) cho tìm kiếm, chi tiết bài, bảng xếp hạng, album/playlist và luồng phát. Kết quả mp3 ưu tiên 320kbps; nhận diện luồng FLAC/lossless nếu tài khoản có quyền.
