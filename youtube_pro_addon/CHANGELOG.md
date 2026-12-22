@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.23.0 - 2026-12-22
+
+- **Sửa NhacCuaTui (NCT) dùng API mới của NCT Flow**: API cũ `graph.nhaccuatui.com` không còn phản hồi; client chuyển sang `https://graph.nct.vn/api/...` (kèm chữ ký HMAC/MD5 theo giao thức NCT Flow) cho tìm kiếm, chi tiết bài, bảng xếp hạng, album/playlist và luồng phát. Kết quả mp3 ưu tiên 320kbps; nhận diện luồng FLAC/lossless nếu tài khoản có quyền.
+- **Đăng nhập tài khoản NCT hợp lệ**: thêm thẻ đăng nhập trong tab NCT (email/tên đăng nhập/số điện thoại + mật khẩu) và các route `/api/nct/account`, `/api/nct/login`, `/api/nct/logout`. Mật khẩu được băm MD5 đúng như app NCT khi gửi tới NCT, không lưu trong add-on; chỉ lưu JWT cùng tên/VIP vào `/data/nct_account.json` với quyền 600. Khi tài khoản có gói VIP, các luồng `onlyVIP` mà NCT trả về được phép phát; tài khoản thường vẫn phát bản miễn phí.
+- **UI**: thêm trạng thái đăng nhập (tên, badge VIP, hạn VIP), nút Đăng xuất, thông báo lỗi rõ ràng (ví dụ “Mật khẩu sai. Hãy thử lại”); responsive 375/768/1440px, giữ theme sáng/tối và focus bàn phím.
+- Phân tích APK NCT Flow 1.0.17 (`vn.nct.flow`, `analysis/nct-flow/`): xác định host `graph.nct.vn`, tiền tố `/api`, giao thức ký URL, endpoint đăng nhập `loginByAccount` và cấu trúc token; không vượt DRM/thanh toán, chỉ dùng tài khoản NCT hợp lệ.
+- Kiểm thử: pytest **227 passed, 1 skipped** (thêm test ký API mới, login/account/logout routes, lưu phiên quyền 600, chọn luồng VIP khi đã đăng nhập, biểu đồ tải chi tiết, contract UI); `node --check` qua; ruff **141** (không thêm mới). Live: search/song/chart/playlist/resolve từ NCT Flow trả mp3 320kbps HTTP 206; UI smoke Playwright 375/768/1440px không tràn ngang, đăng nhập/đăng xuất (mock) hoạt động, 0 lỗi JS.
+
 ## 5.22.8 - 2026-12-15
 
 - **Sửa MAIKA dừng sau khi hết một bài (không tự chuyển bài)**: kiểm chứng trên HA thật với 5.22.7 cho thấy relay MP3 phát đủ ~203 giây rồi MAIKA về `idle`; metadata bài dài 213 giây nên điều kiện `near_end` (thiếu 6 giây) không thỏa, add-on tưởng loa bị ngắt giữa bài và dừng phiên. Nay với thiết bị không báo `media_duration` (`reported_duration <= 0`, như MAIKA), trạng thái `idle` sau khi đang phát được coi là hết luồng và tự chuyển bài kế tiếp.
