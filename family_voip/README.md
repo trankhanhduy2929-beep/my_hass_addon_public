@@ -13,7 +13,8 @@ Tổng đài gọi thoại, gọi video và nhắn tin **nội bộ gia đình**
 - **Tự tối ưu băng thông**: theo dõi RTT, mất gói và băng thông khả dụng mỗi 2 giây để tự hạ độ phân giải / khung hình / bitrate video (1,1 Mbps → 480 kbps → 220 kbps) và ưu tiên tiếng (Opus 64 → 40 → 28 kbps). Có bảng thông số kết nối (độ trễ, mất gói, tốc độ, độ phân giải) khi bấm vào chip chất lượng.
 - **Không cần tài khoản, không số điện thoại**: tạo hồ sơ bằng tên gọi trong nhà; mỗi hồ sơ có thể đặt PIN 4–6 chữ số để mở trên thiết bị khác. Người đầu tiên là quản trị gia đình (thêm/sửa/xoá người thân, đổi tên nhà, đặt lại PIN cho mọi người kể cả chính mình mà không cần PIN cũ). Thành viên thường tự đổi PIN cần nhập PIN hiện tại.
 - **Giao diện trên Home Assistant**: add-on có ingress riêng, xuất hiện ở thanh bên với tên **Gọi Gia Đình**, tự dùng HTTPS sẵn có của Home Assistant nên micro/camera hoạt động ngay trên điện thoại và trình duyệt.
-- **App Android riêng**: WebView native nhẹ, tự dò máy chủ trong LAN qua UDP broadcast, xin quyền micro/camera, giữ màn hình sáng khi gọi, chọn ảnh để gửi. Service chạy nền giữ kết nối WebSocket riêng, hiện thông báo thường trực, đổ chuông cuộc gọi đến, báo **tin nhắn mới** và **cuộc gọi nhỡ** (có nút Gọi lại) khi app đóng; trả lời hoặc từ chối ngay từ thông báo. Có nút chọn loa ngoài/ống nghe/tai nghe/Bluetooth trong cuộc gọi, công tắc tắt trực tuyến nền để tiết kiệm pin, tự bật lại sau khi khởi động lại máy, mã hoá token nền bằng Android Keystore và nút kiểm tra bản cập nhật. Mã nguồn nằm trong thư mục `android/` (SDK Android dùng chung ở repo `family_voip_android_sdk`); bản APK phát hành 0.4.0 ký bằng upload key: `family_voip-android-0.4.0.apk`.
+- **App Android riêng**: WebView native nhẹ, tự dò máy chủ trong LAN qua UDP broadcast, xin quyền micro/camera, giữ màn hình sáng khi gọi, chọn ảnh để gửi. Service chạy nền giữ kết nối WebSocket riêng, hiện thông báo thường trực, đổ chuông cuộc gọi đến, báo **tin nhắn mới** và **cuộc gọi nhỡ** (có nút Gọi lại) khi app đóng; trả lời hoặc từ chối ngay từ thông báo. Có nút chọn loa ngoài/ống nghe/tai nghe/Bluetooth trong cuộc gọi, công tắc tắt trực tuyến nền để tiết kiệm pin, tự bật lại sau khi khởi động lại máy, mã hoá token nền bằng Android Keystore và nút kiểm tra bản cập nhật. Từ 0.5.0, app dùng foreground service type `microphone`/`camera` khi đang gọi để Android 12–16 không cắt tiếng khi khoá màn hình/chuyển app, xử lý edge-to-edge và có bảng **Chạy nền & quyền micro** trong Cài đặt. Mã nguồn nằm trong thư mục `android/` (SDK Android dùng chung ở repo `family_voip_android_sdk`); bản APK phát hành 0.5.0 ký bằng upload key: `family_voip-android-0.5.0-release.apk`.
+- **Giao diện tối ưu theo thiết bị**: sidebar thu gọn thành dải icon trên màn 961–1260px; điện thoại dùng thẻ gọn 2 cột, chat mở hội thoại full màn hình (ẩn thanh điều hướng), Cài đặt một cột; tablet/màn rộng chia cột Cài đặt cân bằng, lưới thẻ tự lấp đầy; cuộc gọi không rớt nút ở màn 320px và gọn trên màn thấp/xoay ngang; modal dạng tấm trượt từ đáy trên điện thoại.
 
 ## Không cần gì?
 
@@ -126,7 +127,7 @@ cd family_voip/android
 # → build/family_voip-android-debug.apk
 ```
 
-APK phát hành cho người dùng là bản `app-release.apk` ký bằng upload key (cùng khoá với AAB trên Google Play). Bản sideload 0.2.0 cũ ký debug key nên người dùng phải gỡ bản cũ một lần trước khi cài bản 0.4.0.
+APK phát hành cho người dùng là bản `app-release.apk` ký bằng upload key (cùng khoá với AAB trên Google Play). Bản sideload 0.2.0 cũ ký debug key nên người dùng phải gỡ bản cũ một lần trước khi cài bản 0.4.0 trở lên; từ 0.4.0 các bản 0.5.x cài đè trực tiếp giữ dữ liệu.
 
 Cài APK lên điện thoại Android 7.0+ (cho phép cài từ nguồn không xác định). Lần đầu mở:
 
@@ -137,7 +138,7 @@ Cài APK lên điện thoại Android 7.0+ (cho phép cài từ nguồn không x
 
 ### Nhận cuộc gọi, tin nhắn mới và cuộc gọi nhỡ khi app không mở
 
-Từ APK 0.4.0, sau khi đăng nhập, app bật một service chạy nền và hiện thông báo thường trực **“Gọi Gia Đình đang trực tuyến”**. Người khác vẫn thấy bạn online và app báo cho bạn khi:
+Từ APK 0.4.0 (và 0.5.0), sau khi đăng nhập, app bật một service chạy nền và hiện thông báo thường trực **“Gọi Gia Đình đang trực tuyến”**. Người khác vẫn thấy bạn online và app báo cho bạn khi:
 
 - Chuyển app sang nền hoặc khoá màn hình.
 - Vuốt app khỏi đa nhiệm (service vẫn sống).
@@ -152,7 +153,8 @@ Giới hạn cần biết:
 - Trên Android, nếu bạn **Force stop** app trong Cài đặt hệ thống thì service dừng và không tự bật lại sau reboot cho tới khi mở app. Android 15 và một số ROM hãng có thể chặn tự khởi động foreground service sau reboot; khi đó mở app để bật lại.
 - Android 13+ cần quyền **Thông báo** để hiện thông báo trực tuyến, cuộc gọi, tin nhắn và cuộc gọi nhỡ. Android 14+ có thể giới hạn quyền **Toàn màn hình**; khi đó cuộc gọi vẫn đổ chuông và hiện thẻ thông báo để trả lời.
 - Android 12+ lần đầu chọn đường tiếng Bluetooth trong cuộc gọi sẽ xin quyền **Thiết bị lân cận (Bluetooth)**.
-- Một số hãng điện thoại tắt service nền khá mạnh. Vào **Cài đặt → Gọi trên điện thoại → Tối ưu pin** (hoặc cài đặt pin của hãng) và chọn **Không tối ưu hoá** cho Gọi Gia Đình.
+- Từ APK 0.5.0, khi đang gọi, app giữ foreground service type `microphone` (và `camera` nếu gọi video) để Android 11+ không cắt micro lúc khoá màn hình/chuyển app; kết thúc cuộc gọi service hạ về `specialUse`. Nếu người dùng chưa cấp quyền Micro, app sẽ xin quyền trước khi gọi và báo rõ trong thông báo.
+- Một số hãng điện thoại tắt service nền khá mạnh. Mở **Cài đặt → Gọi trên điện thoại → Chạy nền & quyền micro** để xem trạng thái từng mục (micro, camera, tối ưu pin, hạn chế chạy nền, thông báo, toàn màn hình) và bấm nút sửa nhanh; nên chọn **Không tối ưu hoá** và cho phép **Tự khởi chạy** nếu ROM có mục này.
 - Đăng xuất khỏi app sẽ tắt service nền, xoá token lưu nền và đóng kết nối.
 - Service giữ CPU và Wi-Fi tỉnh khi app chạy nền để không bỏ lỡ cuộc gọi. Khi app đang mở, service nhả các khoá này. Nếu không cần nhận cuộc gọi/tin nhắn khi đóng app, tắt công tắc **Trực tuyến nền** trong **Cài đặt → Gọi trên điện thoại**; bật lại khi cần. Chưa có số đo tiêu hao pin 24 giờ chính thức trên từng dòng máy.
 
@@ -176,10 +178,11 @@ Trong cuộc gọi, nút **Âm thanh** chuyển giữa loa ngoài, ống nghe, t
 - **Không kết nối được cuộc gọi dù thấy online**: kiểm tra cả hai thiết bị đi ra Internet/LAN trực tiếp được; một số router chặn UDP giữa các client (AP isolation) sẽ chặn WebRTC P2P — tắt isolation hoặc dùng chung mạng ảo/TURN.
 - **Gọi qua 4G bị kẹt ở “Đang kết nối”**: kiểm tra điện thoại mở được HTTPS của add-on bằng 4G (tín hiệu đến được); sau đó cấu hình TURN riêng hoặc Cloudflare TURN trong tuỳ chọn add-on. Trong cuộc gọi, bấm chip chất lượng để xem đường truyền có phải “Qua TURN” hay không.
 - **Không thấy nút tạo nhóm**: cần ít nhất một người thân khác trong nhà; nút **+** nằm ở đầu cột Trò chuyện (mục Tin nhắn).
-- **App Android không đổ chuông hoặc không báo tin nhắn/cuộc gọi nhỡ khi đóng app**: kiểm tra thông báo thường trực **“Gọi Gia Đình đang trực tuyến”** còn hiện không; kiểm tra công tắc **Trực tuyến nền** đang bật; cấp quyền **Thông báo** cho app; vào **Cài đặt → Gọi trên điện thoại → Tối ưu pin** để tắt tối ưu hoá; không chọn **Force stop** app. Nếu đang dùng iPhone hoặc Home Assistant Companion, hãy dùng APK Android để nhận thông báo khi app đóng.
-- **App Android không tự bật lại sau khi khởi động lại máy**: mở app một lần để bật lại; kiểm tra công tắc **Trực tuyến nền** và tối ưu pin. Một số ROM hoặc Android 15 chặn khởi động service nền từ `BOOT_COMPLETED`.
+- **App Android không đổ chuông hoặc không báo tin nhắn/cuộc gọi nhỡ khi đóng app**: kiểm tra thông báo thường trực **“Gọi Gia Đình đang trực tuyến”** còn hiện không; kiểm tra công tắc **Trực tuyến nền** đang bật; mở **Cài đặt → Gọi trên điện thoại → Chạy nền & quyền micro** để xem mục nào đang thiếu (micro, thông báo, tối ưu pin, hạn chế chạy nền, toàn màn hình) và bấm nút sửa; không chọn **Force stop** app. Nếu đang dùng iPhone hoặc Home Assistant Companion, hãy dùng APK Android để nhận thông báo khi app đóng.
+- **Micro bị tắt khi khoá màn hình hoặc chuyển sang app khác (Android 12–16)**: cập nhật APK 0.5.0; cấp quyền **Micro**; vào **Cài đặt → Gọi trên điện thoại → Chạy nền & quyền micro**, bật **Tắt tối ưu pin** và thêm app vào **Tự khởi chạy** nếu ROM hãng có mục này. App đã khai báo FGS type `microphone`/`camera` khi đang gọi.
+- **App Android không tự bật lại sau khi khởi động lại máy**: mở app một lần để bật lại; kiểm tra công tắc **Trực tuyến nền** và mục **Tự khởi chạy** của ROM. Android 15/16 hoặc ROM hãng có thể chặn khởi động service nền từ `BOOT_COMPLETED`; từ APK 0.5.0 app sẽ hiện thông báo nhắc mở app khi bị chặn thay vì im lặng.
 - **Không chuyển được sang loa Bluetooth trong cuộc gọi**: đồng ý quyền **Thiết bị lân cận/Bluetooth** khi được hỏi; kiểm tra tai nghe/loa đã kết nối trong Cài đặt Bluetooth của máy.
-- **Cài bản APK mới báo “Ứng dụng chưa được cài đặt”**: bản 0.4.0 ký bằng upload key thay cho khoá debug của bản 0.2.0. Gỡ bản cũ một lần rồi cài lại; dữ liệu trên add-on không mất.
+- **Cài bản APK mới báo “Ứng dụng chưa được cài đặt”**: bản 0.4.0 trở lên ký bằng upload key thay cho khoá debug của bản 0.2.0. Gỡ bản 0.2.0 một lần rồi cài lại; dữ liệu trên add-on không mất. Từ 0.4.0 lên 0.5.0 cài đè trực tiếp.
 - **Add-on chiếm bao nhiêu RAM?** Chỉ vài chục MB khi rảnh; media không chạy qua add-on.
 
 ## Phát triển & kiểm thử

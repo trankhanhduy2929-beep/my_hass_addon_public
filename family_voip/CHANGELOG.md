@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.0
+
+- **Giao diện tối ưu theo thiết bị**: bố cục mới dùng đúng không gian trên điện thoại nhỏ (320–430px), điện thoại xoay ngang, tablet, laptop và màn hình rộng:
+  - Sidebar tự thu thành dải icon ở màn 961–1260px để nhường chỗ cho nội dung; màn rộng trên 1260px giữ sidebar đầy đủ.
+  - Điện thoại: thẻ gọi nhanh gọn 2 cột (1 cột dưới 360px), nhãn trạng thái góc thẻ; mở hội thoại sẽ ẩn topbar và bottom nav để chat full màn hình, ô soạn tin luôn nằm trên bàn phím; mục Cài đặt xếp một cột, mục "Gọi trên điện thoại" đưa lên đầu.
+  - Tablet/màn rộng: mục Cài đặt chia cột cân bằng; lưới thẻ gọi tự lấp đầy bề ngang; trang đăng nhập/chọn hồ sơ gọn hơn trên màn thấp.
+  - Cuộc gọi: hàng nút điều khiển co giãn, không còn rớt hàng ở màn 320px; màn hình thấp/xoay ngang thu gọn avatar, dock điều khiển và danh sách cuộc gọi đến.
+  - Modal trên điện thoại chuyển dạng tấm trượt từ đáy, ô nhập dùng cỡ 16px để không bị tự phóng to; giữ nguyên bảng màu ấm, nút chính xanh thông và light/dark mode.
+- **Sửa lỗi Android 12–16 chặn chạy nền và cắt micro**:
+  - Foreground service khai báo thêm type `microphone` và `camera` cùng quyền `FOREGROUND_SERVICE_MICROPHONE`, `FOREGROUND_SERVICE_CAMERA`. Khi bắt đầu cuộc gọi lúc app đang mở, service nâng type để Android 11+ không cắt micro (và camera với gọi video) khi người dùng chuyển app, khoá màn hình hoặc vuốt khỏi đa nhiệm; kết thúc cuộc gọi hạ về `specialUse`.
+  - Cuộc gọi vẫn giữ FGS micro/camera kể cả khi người dùng đã tắt công tắc **Trực tuyến nền**; service chỉ sống trong thời gian cuộc gọi.
+  - Bọc an toàn mọi lệnh khởi động foreground service (`ForegroundServiceStartNotAllowedException`, `SecurityException`): nếu hệ thống chặn thì không crash app; `BootReceiver` kiểm tra lại sau 2,5 giây và đăng thông báo nhắc mở app khi bị Android 15/16 hoặc ROM hãng chặn tự bật lại.
+  - WebView chỉ cấp quyền micro/camera cho đúng origin máy chủ add-on đã cấu hình.
+  - `MainActivity` xử lý edge-to-edge và insets (thanh hệ thống, camera cutout, bàn phím) cho targetSdk 36, không còn nội dung bị che.
+  - Yêu cầu miễn tối ưu pin trực tiếp (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), kiểm tra `isBackgroundRestricted()`, thêm nút mở cài đặt tự khởi chạy theo ROM hãng (Xiaomi, Huawei/Honor, OPPO/Realme/OnePlus, vivo/iQOO, Asus, Meizu) và mở cài đặt ứng dụng.
+  - Web gọi trước quyền micro/camera trước khi tạo/nghe cuộc gọi trên app Android; thiếu quyền sẽ xin quyền và báo rõ thay vì thất bại im lặng.
+  - Mục **Chạy nền & quyền micro** trong Cài đặt hiển thị trạng thái từng mục (micro, camera, tối ưu pin, hạn chế chạy nền, thông báo, toàn màn hình) kèm nút sửa nhanh và tự cập nhật khi quay lại từ cài đặt hệ thống.
+- **SDK Android 0.5.0**: thêm bridge `hasMicrophonePermission`, `hasCameraPermission`, `hasCallPermissions`, `requestCallPermissions`, `requestNotificationPermission`, `isBackgroundRestricted`, `hasAutoStartSettings`, `openAutoStartSettings`, `openAppSettings`; callback `__familyVoipNativePermissionsChanged`; `startCallAudio`/`stopCallAudio` tự nâng/hạ foreground service type; manifest SDK tự gộp quyền mới. Chi tiết trong repo `family_voip_android_sdk` phát hành `v0.5.0`.
+- **App Android 0.5.0**: `versionCode` 5, ký upload key; cài đè trực tiếp lên 0.4.0. Không đổi cơ sở dữ liệu, không cần nâng cấu hình add-on.
+
 ## 0.4.0
 
 - **Thông báo tin nhắn mới và cuộc gọi nhỡ khi app đóng**: service nền xử lý thêm `chat:message` và `call:ended`, hiện thông báo “Tin nhắn mới từ Mẹ” (hoặc tên nhóm) và “Cuộc gọi nhỡ từ Bố”. Bấm thông báo tin nhắn mở đúng hội thoại; thông báo cuộc gọi nhỡ có nút **Gọi lại** và bấm thân thông báo mở trang Gọi nhanh. Khi app đang mở trước mắt người dùng, giao diện web tiếp tục xử lý để tránh thông báo trùng.
