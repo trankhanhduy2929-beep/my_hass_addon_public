@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- **App Android chạy nền nhận cuộc gọi (APK 0.2.0)**: thêm foreground service với thông báo thường trực “Gọi Gia Đình đang trực tuyến”. Service tự giữ một kết nối WebSocket riêng, wake lock và Wi-Fi lock nên điện thoại vẫn online khi app thu nhỏ, khoá màn hình hoặc bị vuốt khỏi đa nhiệm.
+- **Chuông và trả lời từ màn hình khoá**: cuộc gọi đến hiện thông báo ưu tiên cao (full-screen khi được phép) kèm chuông, rung và nút **Nghe máy** / **Trả lời video** / **Chỉ nghe** / **Từ chối**. Bấm trả lời sẽ mở app, khôi phục lời mời gọi và kết nối WebRTC; bấm từ chối xử lý ngay trên service. WebView và app Android cũ vẫn tương thích.
+- **Đồng bộ giao diện**: khi app Android đang mở, chuông do service phát để không bị trùng; Cài đặt → Gọi trên điện thoại hiển thị trạng thái chạy nền và nút mở cài đặt tối ưu pin khi cần. Đăng xuất hoặc phiên hết hạn sẽ tắt service và xoá token lưu nền.
+- **Xử lý mất WebView**: nếu người dùng vuốt app khỏi đa nhiệm khi đang trong cuộc gọi, service gửi tín hiệu kết thúc qua WebSocket nền để máy bên kia không bị treo; nếu chỉ đang đổ chuông, service vẫn tiếp tục báo cuộc gọi đến để trả lời từ thông báo.
+- Không đổi cơ sở dữ liệu, dữ liệu gia đình, ảnh và cấu hình hiện có được giữ nguyên khi nâng cấp.
+
 ## 0.2.0
 
 - **Nhóm trò chuyện tự tạo**: tạo nhóm với tên, biểu tượng, màu và thành viên; chat văn bản/ảnh, đang nhập, chưa đọc, lịch sử riêng cho từng nhóm. Người tạo hoặc quản trị trong nhóm đổi tên/màu/thành viên hoặc xoá nhóm; thành viên tự rời nhóm; chuyển quyền người tạo khi người tạo rời nhóm; xoá người thân tự cập nhật nhóm.

@@ -13,7 +13,7 @@ Tổng đài gọi thoại, gọi video và nhắn tin **nội bộ gia đình**
 - **Tự tối ưu băng thông**: theo dõi RTT, mất gói và băng thông khả dụng mỗi 2 giây để tự hạ độ phân giải / khung hình / bitrate video (1,1 Mbps → 480 kbps → 220 kbps) và ưu tiên tiếng (Opus 64 → 40 → 28 kbps). Có bảng thông số kết nối (độ trễ, mất gói, tốc độ, độ phân giải) khi bấm vào chip chất lượng.
 - **Không cần tài khoản, không số điện thoại**: tạo hồ sơ bằng tên gọi trong nhà; mỗi hồ sơ có thể đặt PIN 4–6 chữ số để mở trên thiết bị khác. Người đầu tiên là quản trị gia đình (thêm/sửa/xoá người thân, đổi tên nhà, đặt lại PIN cho mọi người kể cả chính mình mà không cần PIN cũ). Thành viên thường tự đổi PIN cần nhập PIN hiện tại.
 - **Giao diện trên Home Assistant**: add-on có ingress riêng, xuất hiện ở thanh bên với tên **Gọi Gia Đình**, tự dùng HTTPS sẵn có của Home Assistant nên micro/camera hoạt động ngay trên điện thoại và trình duyệt.
-- **App Android riêng**: WebView native nhẹ, tự dò máy chủ trong LAN qua UDP broadcast, xin quyền micro/camera, giữ màn hình sáng khi gọi, chọn ảnh để gửi. Mã nguồn nằm trong thư mục `android/` của repo riêng (xem `android/README.md`), build APK bằng một lệnh.
+- **App Android riêng**: WebView native nhẹ, tự dò máy chủ trong LAN qua UDP broadcast, xin quyền micro/camera, giữ màn hình sáng khi gọi, chọn ảnh để gửi. Service chạy nền giữ kết nối WebSocket riêng, hiện thông báo thường trực và đổ chuông cuộc gọi đến khi app thu nhỏ, khoá màn hình hoặc bị vuốt khỏi đa nhiệm; trả lời hoặc từ chối ngay từ thông báo. Mã nguồn nằm trong thư mục `android/` của repo riêng (xem `android/README.md`), build APK bằng một lệnh. Bản APK 0.2.0: `family_voip-android-0.2.0.apk` (dựng từ thư mục `android/`).
 
 ## Không cần gì?
 
@@ -29,6 +29,7 @@ Tổng đài gọi thoại, gọi video và nhắn tin **nội bộ gia đình**
 ```
 
 - Add-on giữ hồ sơ, trạng thái online, hộp thư SQLite, nhóm trò chuyện, ảnh tải lên và chuyển tiếp tín hiệu gọi (SDP/ICE).
+- App Android mở thêm một WebSocket nền (`device=android-bg`) từ foreground service. Kết nối này giữ trạng thái online và nhận `call:incoming` để báo chuông; khi bạn trả lời, WebView mở lại và đảm nhận WebRTC như bình thường.
 - Trong LAN, tiếng và hình không đi qua add-on mà truyền trực tiếp giữa hai thiết bị, nên độ trễ rất thấp và add-on rất nhẹ.
 - Khi gọi qua 4G hoặc khác mạng, add-on cấp danh sách ICE gồm STUN mặc định và TURN (nếu bạn cấu hình) để thiết bị tìm đường đi xuyên NAT. Thiết bị vẫn phải truy cập được HTTPS của add-on để kết nối tín hiệu (xem phần Gọi từ xa qua 4G).
 
@@ -118,10 +119,27 @@ Cài APK lên điện thoại Android 7.0+ (cho phép cài từ nguồn không x
 
 1. Bấm **Tìm máy chủ trong LAN** → chọn máy chủ hiện ra (app tự dùng IP nguồn của gói UDP nên đúng cả khi add-on chạy Docker bridge).
 2. Hoặc nhập tay `https://<IP-HA>:8443` rồi bấm **Kết nối**.
-3. Cấp quyền micro và camera; chọn hồ sơ và nhập PIN nếu có.
+3. Cấp quyền micro, camera và thông báo; chọn hồ sơ và nhập PIN nếu có.
 4. Trong app, **Cài đặt → Gọi trên điện thoại → Đổi máy chủ** để đổi máy chủ hoặc tải lại app.
 
-Lưu ý khi dùng 4G: app Android cho phép nhập bất kỳ địa chỉ `https://...` nào ở màn hình máy chủ hoặc trong **Cài đặt → Gọi trên điện thoại → Đổi máy chủ**. Dùng địa chỉ công khai của add-on (xem `public_url`) khi điện thoại không ở Wi-Fi nhà; cuộc gọi qua 4G dùng STUN/TURN đã cấu hình trong add-on.
+### Nhận cuộc gọi khi app không mở
+
+Từ APK 0.2.0, sau khi đăng nhập, app bật một service chạy nền và hiện thông báo thường trực **“Gọi Gia Đình đang trực tuyến”**. Người khác vẫn thấy bạn online và gọi được khi bạn:
+
+- Chuyển app sang nền hoặc khoá màn hình.
+- Vuốt app khỏi đa nhiệm (service vẫn sống).
+- Đang ở màn hình khoá: thông báo cuộc gọi đến có nút **Nghe máy / Trả lời video / Chỉ nghe / Từ chối**. Bấm trả lời sẽ mở app và kết nối cuộc gọi.
+
+Giới hạn cần biết:
+
+- **iPhone, web và app Home Assistant Companion** không có service nền kiểu này. Chúng chỉ nhận cuộc gọi khi trang Gọi Gia Đình còn mở hoặc trình duyệt chưa treo WebSocket; muốn nhận ổn định khi đóng app thì dùng APK Android.
+- Trên Android, nếu bạn **Force stop** app trong Cài đặt hệ thống hoặc tắt máy thì service dừng và bạn offline cho đến khi mở lại app.
+- Android 13+ cần quyền **Thông báo** để hiện thông báo trực tuyến và cuộc gọi đến. Android 14+ có thể giới hạn quyền **Toàn màn hình**; khi đó cuộc gọi vẫn đổ chuông và hiện thẻ thông báo để trả lời.
+- Một số hãng điện thoại tắt service nền khá mạnh. Vào **Cài đặt → Gọi trên điện thoại → Tối ưu pin** (hoặc cài đặt pin của hãng) và chọn **Không tối ưu hoá** cho Gọi Gia Đình.
+- Đăng xuất khỏi app sẽ tắt service nền, xoá token lưu nền và đóng kết nối.
+- Service giữ CPU và Wi-Fi tỉnh để không bỏ lỡ cuộc gọi, nên tốn pin hơn app thường. Khi không cần trực tuyến cả ngày, bạn có thể đăng xuất hoặc **Force stop** app rồi mở lại khi cần.
+
+Lưu ý khi dùng 4G: app Android cho phép nhập bất kỳ địa chỉ `https://...` nào ở màn hình máy chủ hoặc trong **Cài đặt → Gọi trên điện thoại → Đổi máy chủ**. Dùng địa chỉ công khai của add-on (xem `public_url`) khi điện thoại không ở Wi-Fi nhà; cuộc gọi qua 4G dùng STUN/TURN đã cấu hình trong add-on. Service nền cũng dùng chính địa chỉ máy chủ đó nên điện thoại cần gọi được HTTPS tới add-on để duy trì trạng thái trực tuyến.
 
 APK build mặc định được ký bằng khoá debug trong `android/debug.keystore` (sinh tự động, không commit). Với bản phát hành riêng, bạn có thể ký lại APK bằng khoá của mình hoặc import mã nguồn vào Android Studio.
 
@@ -129,7 +147,7 @@ APK build mặc định được ký bằng khoá debug trong `android/debug.key
 
 - Toàn bộ dữ liệu nằm trong `/data` của add-on: `family_voip.db` (hồ sơ, phiên, nhóm, tin nhắn, lượt đọc), `uploads/` (ảnh đã gửi), `tls/` (chứng chỉ tự ký). Bảng `chat_groups` và `chat_group_members` được tạo tự động khi nâng cấp từ 0.1.0, dữ liệu cũ giữ nguyên.
 - Backup add-on trong Home Assistant sẽ sao lưu các dữ liệu này. Nội dung tin nhắn, ảnh và cuộc gọi không gửi ra ngoài add-on. Add-on có gọi các máy chủ STUN công khai (Google, Cloudflare) để tìm địa chỉ công khai khi gọi; nếu bạn cấu hình TURN hoặc Cloudflare TURN, gói media đã mã hoá sẽ đi qua máy chủ đó.
-- Mã PIN được băm PBKDF2-SHA256; phiên đăng nhập lưu trong localStorage của thiết bị và cookie không dùng.
+- Mã PIN được băm PBKDF2-SHA256; phiên đăng nhập lưu trong localStorage của trình duyệt/WebView và cookie không dùng. App Android lưu thêm token phiên trong bộ nhớ riêng của app (SharedPreferences) để service nền duy trì WebSocket; token không ghi ra log và bị xoá khi đăng xuất hoặc phiên hết hạn.
 
 ## Xử lý sự cố
 
@@ -138,6 +156,7 @@ APK build mặc định được ký bằng khoá debug trong `android/debug.key
 - **Không kết nối được cuộc gọi dù thấy online**: kiểm tra cả hai thiết bị đi ra Internet/LAN trực tiếp được; một số router chặn UDP giữa các client (AP isolation) sẽ chặn WebRTC P2P — tắt isolation hoặc dùng chung mạng ảo/TURN.
 - **Gọi qua 4G bị kẹt ở “Đang kết nối”**: kiểm tra điện thoại mở được HTTPS của add-on bằng 4G (tín hiệu đến được); sau đó cấu hình TURN riêng hoặc Cloudflare TURN trong tuỳ chọn add-on. Trong cuộc gọi, bấm chip chất lượng để xem đường truyền có phải “Qua TURN” hay không.
 - **Không thấy nút tạo nhóm**: cần ít nhất một người thân khác trong nhà; nút **+** nằm ở đầu cột Trò chuyện (mục Tin nhắn).
+- **App Android không đổ chuông khi đóng app**: kiểm tra thông báo thường trực **“Gọi Gia Đình đang trực tuyến”** còn hiện không; cấp quyền **Thông báo** cho app; vào **Cài đặt → Gọi trên điện thoại → Tối ưu pin** để tắt tối ưu hoá; không chọn **Force stop** app. Nếu đang dùng iPhone hoặc Home Assistant Companion, hãy dùng APK Android để nhận cuộc gọi khi app đóng.
 - **Add-on chiếm bao nhiêu RAM?** Chỉ vài chục MB khi rảnh; media không chạy qua add-on.
 
 ## Phát triển & kiểm thử

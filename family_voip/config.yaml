@@ -1,7 +1,7 @@
 name: "Family VoIP - Gọi nội bộ gia đình"
-version: "0.2.0"
+version: "0.3.0"
 slug: "family_voip"
-description: "Tổng đài VoIP & chat tự host cho gia đình: gọi thoại/video WebRTC tốc độ LAN và gọi 4G qua STUN/TURN, thẻ gọi nhanh kèm avatar, trạng thái online/offline, chống ồn – lọc âm thanh, tự tối ưu băng thông, chat nhóm/riêng tư và nhóm trò chuyện tự tạo, không cần tài khoản mạng xã hội hay số điện thoại. Có giao diện trên Home Assistant và mã nguồn app Android."
+description: "Tổng đài VoIP & chat tự host cho gia đình: gọi thoại/video WebRTC tốc độ LAN và gọi 4G qua STUN/TURN, thẻ gọi nhanh kèm avatar, trạng thái online/offline, chống ồn – lọc âm thanh, tự tối ưu băng thông, chat nhóm/riêng tư và nhóm trò chuyện tự tạo, app Android chạy nền nhận cuộc gọi, không cần tài khoản mạng xã hội hay số điện thoại. Có giao diện trên Home Assistant và mã nguồn app Android."
 url: "https://github.com/trankhanhduy2929-beep/my_hass_addon_public"
 arch:
   - amd64
