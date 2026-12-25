@@ -1,0 +1,46 @@
+name: "Family VoIP - Gọi nội bộ gia đình"
+version: "0.1.0"
+slug: "family_voip"
+description: "Tổng đài VoIP & chat tự host cho gia đình: gọi thoại/video WebRTC tốc độ LAN, thẻ gọi nhanh kèm avatar, trạng thái online/offline, chống ồn – lọc âm thanh, tự tối ưu băng thông, chat nhóm/riêng tư, không cần tài khoản mạng xã hội hay số điện thoại. Có giao diện trên Home Assistant và mã nguồn app Android."
+url: "https://github.com/trankhanhduy2929-beep/my_hass_addon_public"
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8095
+panel_icon: "mdi:phone-classic"
+panel_title: "Gọi Gia Đình"
+panel_admin: false
+ports:
+  8095/tcp: 8095
+  8443/tcp: 8443
+  8096/udp: 8096
+ports_description:
+  8095/tcp: "Web/API HTTP (ingress & trình duyệt)"
+  8443/tcp: "Web/API HTTPS nội bộ (app Android, micro/camera trình duyệt)"
+  8096/udp: "Tự tìm máy chủ trong LAN (app Android)"
+options:
+  ring_timeout: 35
+  max_upload_mb: 8
+  https_enabled: true
+  discovery_enabled: true
+  lan_host: ""
+  stun_url: ""
+  turn_url: ""
+  turn_username: ""
+  turn_password: ""
+schema:
+  ring_timeout: int(10,120)
+  max_upload_mb: int(1,25)
+  https_enabled: bool
+  discovery_enabled: bool
+  lan_host: str?
+  stun_url: str?
+  turn_url: str?
+  turn_username: str?
+  turn_password: password?
+watchdog: "http://[HOST]:[PORT:8095]/health"
+image: "ghcr.io/trankhanhduy2929-beep/family_voip"
