@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0
+
+- **Thông báo tin nhắn mới và cuộc gọi nhỡ khi app đóng**: service nền xử lý thêm `chat:message` và `call:ended`, hiện thông báo “Tin nhắn mới từ Mẹ” (hoặc tên nhóm) và “Cuộc gọi nhỡ từ Bố”. Bấm thông báo tin nhắn mở đúng hội thoại; thông báo cuộc gọi nhỡ có nút **Gọi lại** và bấm thân thông báo mở trang Gọi nhanh. Khi app đang mở trước mắt người dùng, giao diện web tiếp tục xử lý để tránh thông báo trùng.
+- **Tự bật lại trực tuyến nền sau khi khởi động lại máy**: thêm `BootReceiver` cho `BOOT_COMPLETED` và `MY_PACKAGE_REPLACED`. Android 15 và một số ROM hãng có thể chặn khởi động foreground service từ nền; khi đó mở app để bật lại.
+- **Tối ưu pin**: service chỉ giữ wake lock và Wi-Fi lock khi app chạy nền, nhả khoá khi app đang mở; Cài đặt → Gọi trên điện thoại có công tắc **Trực tuyến nền** để tắt hẳn kết nối nền khi muốn tiết kiệm pin. Chưa có số đo tiêu hao 24 giờ trên thiết bị thật.
+- **Điều khiển âm thanh trong cuộc gọi**: nút **Âm thanh** chuyển giữa loa ngoài, ống nghe, tai nghe có dây và Bluetooth (Android 12+; lần đầu chọn Bluetooth sẽ xin quyền `BLUETOOTH_CONNECT`).
+- **Kiểm tra bản cập nhật**: nút **Kiểm tra bản cập nhật** trong Cài đặt mở trang GitHub Releases của repo APK.
+- **Bảo mật**: token trực tuyến nền được mã hoá AES-GCM bằng khoá trong Android Keystore (tự mã hoá lại token văn bản thường của bản 0.3.0); thêm mục **Thiết bị đang đăng nhập** trong Cài đặt để xem thiết bị và thu hồi phiên từ xa (quản trị thấy được toàn bộ gia đình). Thu hồi phiên sẽ đóng WebSocket của thiết bị đó ngay.
+- **Đăng nhập có tên thiết bị**: phiên mới lưu nhãn thiết bị/trình duyệt để dễ nhận biết khi quản lý.
+- **Giao thức WebSocket**: `chat:message` gửi kèm `conversation` (`key`, `kind`, `name`); `call:ended` gửi kèm `status`. Tương thích ngược với client cũ.
+- **App Android 0.4.0**: `versionCode` 4, ký bằng upload key cho bản phát hành; người đang cài APK debug 0.2.0 cần gỡ bản cũ một lần. Thay đổi API SDK: xem repo `family_voip_android_sdk` phát hành `v0.4.0`.
+
 ## 0.3.0
 
 - **App Android chạy nền nhận cuộc gọi (APK 0.2.0)**: thêm foreground service với thông báo thường trực “Gọi Gia Đình đang trực tuyến”. Service tự giữ một kết nối WebSocket riêng, wake lock và Wi-Fi lock nên điện thoại vẫn online khi app thu nhỏ, khoá màn hình hoặc bị vuốt khỏi đa nhiệm.
