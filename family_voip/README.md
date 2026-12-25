@@ -1,15 +1,17 @@
 # Family VoIP — Gọi Gia Đình
 
-Tổng đài gọi thoại, gọi video và nhắn tin **nội bộ gia đình**, tự host ngay trong Home Assistant. Không cần tài khoản mạng xã hội, không cần số điện thoại, không có cloud trung gian: tín hiệu cuộc gọi đi qua add-on trong nhà, còn tiếng/hình đi trực tiếp P2P giữa các thiết bị (WebRTC) nên gần như tức thì trong LAN.
+Tổng đài gọi thoại, gọi video và nhắn tin **nội bộ gia đình**, tự host ngay trong Home Assistant. Không cần tài khoản mạng xã hội, không cần số điện thoại, không có cloud trung gian: tín hiệu cuộc gọi đi qua add-on trong nhà. Trong LAN, tiếng và hình truyền trực tiếp P2P giữa các thiết bị (WebRTC); khi một máy dùng 4G hoặc khác mạng, add-on tự dùng STUN và có thể dùng TURN để nối cuộc gọi qua NAT.
 
 ## Tính năng
 
 - **Thẻ gọi nhanh gia đình**: mỗi người thân một thẻ avatar riêng (ảnh tải lên hoặc biểu tượng + màu), trạng thái **Đang ở nhà / Vắng nhà / Đang đổ chuông / Đang bận gọi**, chạm thẻ là gọi thoại ngay; nút riêng cho gọi video và nhắn tin.
 - **Gọi thoại & video WebRTC P2P**: một chạm để gọi, chuông báo, rung, nhận máy `Nghe máy` / `Trả lời video` / `Chỉ nghe` / `Từ chối`. Hỗ trợ nhiều thiết bị của cùng một người (điện thoại + tablet); thiết bị nào nhận trước thắng, máy kia tự tắt chuông. Có huỷ khi đang đổ chuông, từ chối, hết chuông báo nhỡ và lịch sử cuộc gọi trong chat.
 - **Chat nhóm cả nhà & chat riêng**: tin nhắn văn bản, gửi ảnh (tối đa 8 MB mặc định), xem ảnh lớn, trạng thái đang nhập, đã gửi / đã xem, số tin chưa đọc, tải tin cũ hơn, lưu lịch sử trong SQLite.
+- **Nhóm trò chuyện tự tạo**: bấm dấu **+** trong mục Tin nhắn để đặt tên, chọn biểu tượng, màu và thành viên. Người tạo nhóm (hoặc quản trị đang ở trong nhóm) đổi tên, thêm/bớt thành viên, xoá nhóm; thành viên khác tự rời nhóm. Tin nhắn, ảnh, đang nhập và số chưa đọc chỉ đến đúng thành viên nhóm.
+- **Gọi từ xa qua 4G**: bật sẵn STUN công khai (Google, Cloudflare) để điện thoại dùng 4G gọi về nhà. Cần chắc chắn hơn khi NAT đối xứng hoặc CGNAT thì cấu hình TURN riêng, TURN dùng `turn_secret`, hoặc Cloudflare TURN. Bảng thông số cuộc gọi hiển thị đường truyền đang là P2P trực tiếp hay qua TURN.
 - **Lọc âm thanh & chống nhiễu**: WebRTC bật sẵn `echoCancellation`, `noiseSuppression`, `autoGainControl`; thêm chuỗi Web Audio gồm lọc thông cao 90–120 Hz, nén động và cổng ồn (noise gate) thích nghi. Ba chế độ: **Tự động** (phòng khách), **Mạnh** (nơi ồn ào) và **Tắt**; đổi nhanh ngay trong cuộc gọi bằng nút “Lọc ồn”.
 - **Tự tối ưu băng thông**: theo dõi RTT, mất gói và băng thông khả dụng mỗi 2 giây để tự hạ độ phân giải / khung hình / bitrate video (1,1 Mbps → 480 kbps → 220 kbps) và ưu tiên tiếng (Opus 64 → 40 → 28 kbps). Có bảng thông số kết nối (độ trễ, mất gói, tốc độ, độ phân giải) khi bấm vào chip chất lượng.
-- **Không cần tài khoản, không số điện thoại**: tạo hồ sơ bằng tên gọi trong nhà; mỗi hồ sơ có thể đặt PIN 4–6 chữ số để mở trên thiết bị khác. Người đầu tiên là quản trị gia đình (thêm/sửa/xoá người thân, đổi tên nhà).
+- **Không cần tài khoản, không số điện thoại**: tạo hồ sơ bằng tên gọi trong nhà; mỗi hồ sơ có thể đặt PIN 4–6 chữ số để mở trên thiết bị khác. Người đầu tiên là quản trị gia đình (thêm/sửa/xoá người thân, đổi tên nhà, đặt lại PIN cho mọi người kể cả chính mình mà không cần PIN cũ). Thành viên thường tự đổi PIN cần nhập PIN hiện tại.
 - **Giao diện trên Home Assistant**: add-on có ingress riêng, xuất hiện ở thanh bên với tên **Gọi Gia Đình**, tự dùng HTTPS sẵn có của Home Assistant nên micro/camera hoạt động ngay trên điện thoại và trình duyệt.
 - **App Android riêng**: WebView native nhẹ, tự dò máy chủ trong LAN qua UDP broadcast, xin quyền micro/camera, giữ màn hình sáng khi gọi, chọn ảnh để gửi. Mã nguồn nằm trong thư mục `android/` của repo riêng (xem `android/README.md`), build APK bằng một lệnh.
 
@@ -26,9 +28,9 @@ Tổng đài gọi thoại, gọi video và nhắn tin **nội bộ gia đình**
           └────────────────── WebRTC P2P (tiếng + hình, trong LAN) ──────────────────────────┘
 ```
 
-- Add-on giữ hồ sơ, trạng thái online, hộp thư SQLite, ảnh tải lên và chuyển tiếp tín hiệu gọi (SDP/ICE).
-- Tiếng và hình không đi qua add-on; chúng truyền trực tiếp giữa hai thiết bị. Vì vậy trong LAN độ trễ rất thấp và add-on rất nhẹ.
-- Muốn gọi qua Internet khi hai thiết bị không cùng mạng LAN, điền TURN vào cấu hình add-on (xem bên dưới) hoặc dùng chung một mạng ảo như Tailscale/WireGuard.
+- Add-on giữ hồ sơ, trạng thái online, hộp thư SQLite, nhóm trò chuyện, ảnh tải lên và chuyển tiếp tín hiệu gọi (SDP/ICE).
+- Trong LAN, tiếng và hình không đi qua add-on mà truyền trực tiếp giữa hai thiết bị, nên độ trễ rất thấp và add-on rất nhẹ.
+- Khi gọi qua 4G hoặc khác mạng, add-on cấp danh sách ICE gồm STUN mặc định và TURN (nếu bạn cấu hình) để thiết bị tìm đường đi xuyên NAT. Thiết bị vẫn phải truy cập được HTTPS của add-on để kết nối tín hiệu (xem phần Gọi từ xa qua 4G).
 
 ## Cài đặt add-on
 
@@ -57,9 +59,24 @@ Add-on tự tạo chứng chỉ TLS tự ký trong `/data/tls`, gồm tên miề
 | `https_enabled` | `true` | Bật HTTPS nội bộ cổng 8443 cho app/trình duyệt LAN |
 | `discovery_enabled` | `true` | Bật UDP 8096 để app Android tự tìm máy chủ |
 | `lan_host` | rỗng | IP/tên LAN của máy Home Assistant để tạo chứng chỉ và gợi ý URL (nên đặt nếu add-on chạy Docker bridge và muốn URL LAN chính xác) |
-| `stun_url` | rỗng | URL STUN, ví dụ `stun:stun.l.google.com:19302` (không bắt buộc trong LAN) |
-| `turn_url` | rỗng | URL TURN, ví dụ `turn:turn.example.com:3478` (cần cho gọi qua Internet khi không cùng mạng) |
-| `turn_username`, `turn_password` | rỗng | Tài khoản TURN (chỉ gửi cho thành viên đã đăng nhập) |
+| `stun_url` | rỗng | Danh sách STUN cách nhau bằng dấu phẩy. Để trống dùng mặc định `stun:stun.l.google.com:19302`, `stun:stun1.l.google.com:3478`, `stun:stun.cloudflare.com:3478` |
+| `turn_url` | rỗng | URL TURN riêng, ví dụ `turn:turn.example.com:3478,turns:turn.example.com:5349?transport=tcp`. Có giá trị này thì add-on dùng TURN riêng thay cho Cloudflare |
+| `turn_username`, `turn_password` | rỗng | Tài khoản TURN tĩnh (chỉ gửi cho thành viên đã đăng nhập) |
+| `turn_secret` | rỗng | Bí mật dùng chung kiểu coturn `use-auth-secret` (TURN REST API). Add-on tự sinh username/password hết hạn sau 24 giờ cho từng thành viên; ưu tiên hơn `turn_username`/`turn_password` |
+| `cf_turn_key_id`, `cf_turn_secret` | rỗng | TURN key của Cloudflare Realtime TURN. Khi không có `turn_url`, add-on dùng cặp này để lấy mã TURN tạm thời (cache 12 giờ). Cloudflare có hạn mức miễn phí 1.000 GB/tháng, cần tài khoản Cloudflare |
+| `public_url` | rỗng | Địa chỉ HTTPS công khai của add-on để hiển thị kèm nút sao chép trong Cài đặt, dùng khi nhập máy chủ vào app trên 4G. Chỉ là gợi ý, không ảnh hưởng kết nối |
+
+### Gọi từ xa qua 4G
+
+Cuộc gọi qua 4G cần hai đường:
+
+1. **Tín hiệu (WebSocket + HTTPS)**: điện thoại phải mở được giao diện add-on qua Internet. Mở cổng 8443/TCP trên router (nên có tên miền + chứng chỉ hợp lệ), dùng reverse proxy, hoặc truy cập qua địa chỉ HTTPS công khai của Home Assistant. Nhập địa chỉ đó vào app Android hoặc đặt vào `public_url` để hiện trong Cài đặt.
+2. **Tiếng và hình (WebRTC)**: add-on luôn gửi kèm STUN mặc định để hai bên tìm địa chỉ công khai. Phần lớn mạng Wi-Fi nhà và 4G nối trực tiếp được qua STUN. Nếu nhà mạng dùng CGNAT hoặc NAT đối xứng làm cuộc gọi kẹt ở "Đang kết nối", cấu hình TURN:
+   - **TURN riêng**: cài coturn trên VPS có IP công khai, mở 3478 UDP/TCP và dải cổng relay. Điền `turn_url` + `turn_username`/`turn_password`, hoặc cấu hình coturn `use-auth-secret` rồi điền `turn_secret`.
+   - **Cloudflare TURN**: tạo TURN key trong Cloudflare Dashboard → Realtime → TURN Server, điền `cf_turn_key_id` và `cf_turn_secret`. Add-on tự gọi API Cloudflare để lấy mã tạm thời cho từng phiên đăng nhập; mã không lộ ra ngoài máy chủ và trình duyệt/app thành viên.
+   - Nếu đã điền `turn_url`, add-on bỏ qua Cloudflare và chỉ dùng TURN riêng.
+- Trong cuộc gọi, bấm vào chip chất lượng để xem **Đường truyền**: "Trực tiếp P2P" hay "Qua TURN (4G/NAT)".
+- Tiếng và hình luôn được WebRTC mã hoá đầu-cuối (DTLS-SRTP). TURN chỉ chuyển tiếp các gói đã mã hoá và không đọc được nội dung.
 
 ## Sử dụng
 
@@ -73,8 +90,12 @@ Add-on tự tạo chứng chỉ TLS tự ký trong `/data/tls`, gồm tên miề
 ### Chat
 
 - **Nhà Mơ** (tên gia đình): nhóm chat chung của cả nhà.
+- **Nhóm tự tạo**: trong mục **Tin nhắn**, bấm nút **+** cạnh số người để tạo nhóm. Đặt tên, chọn biểu tượng, màu và đánh dấu những người tham gia. Trong nhóm, bấm nút **Thành viên** ở đầu khung chat:
+  - Người tạo nhóm (hoặc quản trị gia đình đang là thành viên) đổi tên, biểu tượng, màu, thêm/bớt thành viên, xoá nhóm.
+  - Mọi thành viên bấm **Rời nhóm** để rời; người tạo rời thì quyền người tạo chuyển cho thành viên còn lại.
+  - Xoá một người thân khỏi gia đình sẽ tự gỡ họ khỏi các nhóm; nhóm không còn thành viên nào sẽ bị xoá.
 - Chọn từng người để nhắn riêng. Tin nhắn riêng chỉ người gửi và người nhận thấy; ảnh được lưu dưới tên ngẫu nhiên khó đoán.
-- “Đã xem” chỉ hiển thị trong chat riêng, khi thiết bị kia đã mở hội thoại.
+- “Đã xem” chỉ hiển thị trong chat riêng, khi thiết bị kia đã mở hội thoại. Chat nhóm có số tin chưa đọc riêng cho từng người.
 
 ### Mẹo chất lượng
 
@@ -100,12 +121,14 @@ Cài APK lên điện thoại Android 7.0+ (cho phép cài từ nguồn không x
 3. Cấp quyền micro và camera; chọn hồ sơ và nhập PIN nếu có.
 4. Trong app, **Cài đặt → Gọi trên điện thoại → Đổi máy chủ** để đổi máy chủ hoặc tải lại app.
 
-Lưu ý: APK build mặc định được ký bằng khoá debug trong `android/debug.keystore` (sinh tự động, không commit). Với bản phát hành riêng, bạn có thể ký lại APK bằng khoá của mình hoặc import mã nguồn vào Android Studio.
+Lưu ý khi dùng 4G: app Android cho phép nhập bất kỳ địa chỉ `https://...` nào ở màn hình máy chủ hoặc trong **Cài đặt → Gọi trên điện thoại → Đổi máy chủ**. Dùng địa chỉ công khai của add-on (xem `public_url`) khi điện thoại không ở Wi-Fi nhà; cuộc gọi qua 4G dùng STUN/TURN đã cấu hình trong add-on.
+
+APK build mặc định được ký bằng khoá debug trong `android/debug.keystore` (sinh tự động, không commit). Với bản phát hành riêng, bạn có thể ký lại APK bằng khoá của mình hoặc import mã nguồn vào Android Studio.
 
 ## Dữ liệu & sao lưu
 
-- Toàn bộ dữ liệu nằm trong `/data` của add-on: `family_voip.db` (hồ sơ, phiên, tin nhắn, lượt đọc), `uploads/` (ảnh đã gửi), `tls/` (chứng chỉ tự ký).
-- Backup add-on trong Home Assistant sẽ sao lưu các dữ liệu này. Không có dữ liệu nào gửi ra ngoài add-on (trừ TURN/STUN nếu bạn tự cấu hình).
+- Toàn bộ dữ liệu nằm trong `/data` của add-on: `family_voip.db` (hồ sơ, phiên, nhóm, tin nhắn, lượt đọc), `uploads/` (ảnh đã gửi), `tls/` (chứng chỉ tự ký). Bảng `chat_groups` và `chat_group_members` được tạo tự động khi nâng cấp từ 0.1.0, dữ liệu cũ giữ nguyên.
+- Backup add-on trong Home Assistant sẽ sao lưu các dữ liệu này. Nội dung tin nhắn, ảnh và cuộc gọi không gửi ra ngoài add-on. Add-on có gọi các máy chủ STUN công khai (Google, Cloudflare) để tìm địa chỉ công khai khi gọi; nếu bạn cấu hình TURN hoặc Cloudflare TURN, gói media đã mã hoá sẽ đi qua máy chủ đó.
 - Mã PIN được băm PBKDF2-SHA256; phiên đăng nhập lưu trong localStorage của thiết bị và cookie không dùng.
 
 ## Xử lý sự cố
@@ -113,16 +136,18 @@ Lưu ý: APK build mặc định được ký bằng khoá debug trong `android/
 - **Trình duyệt LAN báo không có micro/camera**: dùng địa chỉ `https://<IP-HA>:8443` (chấp nhận cảnh báo chứng chỉ tự ký một lần) hoặc mở qua thanh bên Home Assistant.
 - **App Android không tìm thấy máy chủ**: kiểm tra điện thoại cùng Wi-Fi, router không bật AP/Client Isolation, add-on đã map cổng `8096/udp`; nhập tay `https://<IP-HA>:8443`.
 - **Không kết nối được cuộc gọi dù thấy online**: kiểm tra cả hai thiết bị đi ra Internet/LAN trực tiếp được; một số router chặn UDP giữa các client (AP isolation) sẽ chặn WebRTC P2P — tắt isolation hoặc dùng chung mạng ảo/TURN.
-- **Gọi qua Internet (khác mạng)**: cấu hình TURN; STUN một mình chỉ hoạt động khi NAT cho phép hole-punching.
+- **Gọi qua 4G bị kẹt ở “Đang kết nối”**: kiểm tra điện thoại mở được HTTPS của add-on bằng 4G (tín hiệu đến được); sau đó cấu hình TURN riêng hoặc Cloudflare TURN trong tuỳ chọn add-on. Trong cuộc gọi, bấm chip chất lượng để xem đường truyền có phải “Qua TURN” hay không.
+- **Không thấy nút tạo nhóm**: cần ít nhất một người thân khác trong nhà; nút **+** nằm ở đầu cột Trò chuyện (mục Tin nhắn).
 - **Add-on chiếm bao nhiêu RAM?** Chỉ vài chục MB khi rảnh; media không chạy qua add-on.
 
 ## Phát triển & kiểm thử
 
 ```bash
 cd family_voip
-python -m pytest tests -q     # backend: REST, WebSocket, gọi, chat, TLS, UDP discovery
+PYTHONPATH=. python -m pytest tests -q   # backend: REST, WebSocket, gọi, chat, nhóm, PIN, TURN/STUN, TLS, UDP discovery
 ruff check app tests && ruff format --check app tests
-cd android && ./build_apk.sh  # dựng APK bằng Android SDK
+python tests/e2e_playwright.py           # trình duyệt + WebRTC giả lập (cần server ở 127.0.0.1:18095)
+cd android && ./build_apk.sh             # dựng APK bằng Android SDK
 ```
 
 Môi trường CI của repo tự build ảnh đa kiến trúc (amd64/aarch64), publish lên GHCR và đồng bộ metadata sang repo public. Mã nguồn đầy đủ và app Android nằm trong repo riêng tư này.

@@ -84,7 +84,7 @@ This table is generated automatically from the private release catalog after suc
 | Chấm Công ZKTeco | `2.0.10` | stable | `amd64, aarch64` | [Open](cham_cong_zkteco/README.md) |
 | Ecovacs China Backend | `1.4.0` | stable | `amd64, aarch64` | [Open](ecovacs_cn_backend/README.md) |
 | Ecovacs Private Gateway | `2.1.5` | stable | `amd64, aarch64` | [Open](ecovacs_gateway/README.md) |
-| Family VoIP - Gọi nội bộ gia đình | `0.1.0` | stable | `amd64, aarch64` | [Open](family_voip/README.md) |
+| Family VoIP - Gọi nội bộ gia đình | `0.2.0` | stable | `amd64, aarch64` | [Open](family_voip/README.md) |
 | Hanet Camera Bridge | `2.5.2` | stable | `amd64, aarch64` | [Open](hanet_bridge/README.md) |
 | Hanet Camera Bridge Pro | `3.4.4` | stable | `amd64, aarch64` | [Open](hanet_bridge_pro/README.md) |
 | AI Vision Entity Describer | `1.1.3` | stable | `amd64, aarch64` | [Open](hass-ai-vision-addon/README.md) |
