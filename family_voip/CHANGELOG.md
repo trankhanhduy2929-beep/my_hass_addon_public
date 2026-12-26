@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.2
+
+- **Sửa màn hình đen sau khi đăng nhập trên tablet Android 16**:
+  - Gỡ toàn bộ `backdrop-filter` khỏi giao diện (sidebar, thanh điều hướng dưới, nền modal, nút gọi, thông số kết nối). Trên WebView Android 16 (nhất là tablet màn lớn), lớp blur dễ làm compositor vẽ đen cả trang sau khi vào giao diện chính; các bề mặt kính chuyển sang nền gần đặc (`--surface-glass` 0.96), giữ nguyên bảng màu ấm/xanh thông/gạch nung và light/dark.
+  - **SDK Android 0.5.1**: bỏ ép `WebView.setLayerType(LAYER_TYPE_HARDWARE)`, dùng layer mặc định (`LAYER_TYPE_NONE`) để WebView không bị mất layer/đen sau hộp thoại quyền hoặc khi resume trên Android 16; UA `FamilyVoipAndroid/0.5.1-sdk`.
+  - **App Android 0.5.2**: `versionCode` 7; bỏ `fitsSystemWindows` trùng với xử lý insets edge-to-edge.
+  - Add-on 0.5.2; không đổi giao thức, dữ liệu hay cấu hình.
+
 ## 0.5.1
 
 - **Cấu hình nhanh bằng tên miền**: tuỳ chọn `public_url` tự chuẩn hoá (tự thêm `https://` nếu thiếu, bỏ `/` cuối) để dùng ngay trong app và khi chia sẻ.
