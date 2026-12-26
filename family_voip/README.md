@@ -13,7 +13,7 @@ Tổng đài gọi thoại, gọi video và nhắn tin **nội bộ gia đình**
 - **Tự tối ưu băng thông**: theo dõi RTT, mất gói và băng thông khả dụng mỗi 2 giây để tự hạ độ phân giải / khung hình / bitrate video (1,1 Mbps → 480 kbps → 220 kbps) và ưu tiên tiếng (Opus 64 → 40 → 28 kbps). Có bảng thông số kết nối (độ trễ, mất gói, tốc độ, độ phân giải) khi bấm vào chip chất lượng.
 - **Không cần tài khoản, không số điện thoại**: tạo hồ sơ bằng tên gọi trong nhà; mỗi hồ sơ có thể đặt PIN 4–6 chữ số để mở trên thiết bị khác. Người đầu tiên là quản trị gia đình (thêm/sửa/xoá người thân, đổi tên nhà, đặt lại PIN cho mọi người kể cả chính mình mà không cần PIN cũ). Thành viên thường tự đổi PIN cần nhập PIN hiện tại.
 - **Giao diện trên Home Assistant**: add-on có ingress riêng, xuất hiện ở thanh bên với tên **Gọi Gia Đình**, tự dùng HTTPS sẵn có của Home Assistant nên micro/camera hoạt động ngay trên điện thoại và trình duyệt.
-- **App Android riêng**: WebView native nhẹ, tự dò máy chủ trong LAN qua UDP broadcast, xin quyền micro/camera, giữ màn hình sáng khi gọi, chọn ảnh để gửi. Service chạy nền giữ kết nối WebSocket riêng, hiện thông báo thường trực, đổ chuông cuộc gọi đến, báo **tin nhắn mới** và **cuộc gọi nhỡ** (có nút Gọi lại) khi app đóng; trả lời hoặc từ chối ngay từ thông báo. Có nút chọn loa ngoài/ống nghe/tai nghe/Bluetooth trong cuộc gọi, công tắc tắt trực tuyến nền để tiết kiệm pin, tự bật lại sau khi khởi động lại máy, mã hoá token nền bằng Android Keystore và nút kiểm tra bản cập nhật. Từ 0.5.0, app dùng foreground service type `microphone`/`camera` khi đang gọi để Android 12–16 không cắt tiếng khi khoá màn hình/chuyển app, xử lý edge-to-edge và có bảng **Chạy nền & quyền micro** trong Cài đặt. Mã nguồn nằm trong thư mục `android/` (SDK Android dùng chung ở repo `family_voip_android_sdk`); bản APK phát hành 0.5.0 ký bằng upload key: `family_voip-android-0.5.0-release.apk`.
+- **App Android riêng**: WebView native nhẹ, tự dò máy chủ trong LAN qua UDP broadcast, xin quyền micro/camera, giữ màn hình sáng khi gọi, chọn ảnh để gửi. Service chạy nền giữ kết nối WebSocket riêng, hiện thông báo thường trực, đổ chuông cuộc gọi đến, báo **tin nhắn mới** và **cuộc gọi nhỡ** (có nút Gọi lại) khi app đóng; trả lời hoặc từ chối ngay từ thông báo. Có nút chọn loa ngoài/ống nghe/tai nghe/Bluetooth trong cuộc gọi, công tắc tắt trực tuyến nền để tiết kiệm pin, tự bật lại sau khi khởi động lại máy, mã hoá token nền bằng Android Keystore và nút kiểm tra bản cập nhật. Từ 0.5.0, app dùng foreground service type `microphone`/`camera` khi đang gọi để Android 12–16 không cắt tiếng khi khoá màn hình/chuyển app, xử lý edge-to-edge và có bảng **Chạy nền & quyền micro** trong Cài đặt. Mã nguồn nằm trong thư mục `android/` (SDK Android dùng chung ở repo `family_voip_android_sdk`); bản APK phát hành 0.5.1 ký bằng upload key: `family_voip-android-0.5.1-release.apk`.
 - **Giao diện tối ưu theo thiết bị**: sidebar thu gọn thành dải icon trên màn 961–1260px; điện thoại dùng thẻ gọn 2 cột, chat mở hội thoại full màn hình (ẩn thanh điều hướng), Cài đặt một cột; tablet/màn rộng chia cột Cài đặt cân bằng, lưới thẻ tự lấp đầy; cuộc gọi không rớt nút ở màn 320px và gọn trên màn thấp/xoay ngang; modal dạng tấm trượt từ đáy trên điện thoại.
 
 ## Không cần gì?
@@ -135,6 +135,17 @@ Cài APK lên điện thoại Android 7.0+ (cho phép cài từ nguồn không x
 2. Hoặc nhập tay `https://<IP-HA>:8443` rồi bấm **Kết nối**.
 3. Cấp quyền micro, camera và thông báo; chọn hồ sơ và nhập PIN nếu có.
 4. Trong app, **Cài đặt → Gọi trên điện thoại → Đổi máy chủ** để đổi máy chủ hoặc tải lại app.
+
+### Kết nối nhanh bằng tên miền riêng (4G, ngoài LAN)
+
+Nếu đã có tên miền (ví dụ `home.example.com` đang trỏ vào Home Assistant), tạo thêm một **subdomain** trỏ tới add-on để app dùng một địa chỉ HTTPS cố định. Không dùng thẳng tên miền HA hiện tại vì địa chỉ đó đang phục vụ giao diện Home Assistant, không phải add-on.
+
+1. **Tạo subdomain** (khuyên dùng Cloudflare Tunnel đang dùng cho HA): thêm Public Hostname, ví dụ `voip.example.com` → service `https://<IP-HA>:8443` (hoặc `https://localhost:8443` nếu cloudflared chạy chung host) với **No TLS Verify**; bật WebSocket. Không đặt Cloudflare Access/login cho hostname này (nếu có, app sẽ bị chặn ở trang đăng nhập). Cách khác: reverse proxy Nginx/Caddy trỏ `voip.<tên-miền>` tới cổng `8443`, giữ nguyên HTTPS.
+2. Trong Home Assistant, mở add-on Family VoIP → **Cấu hình** → đặt `public_url` = `https://voip.example.com` (chỉ cần nhập `voip.example.com`, add-on tự thêm `https://`) → lưu và khởi động lại add-on.
+3. Mở giao diện **Gọi Gia Đình → Cài đặt → Gọi trên điện thoại**. Địa chỉ ngoài mạng sẽ hiện kèm nút **Mở nhanh trong app**:
+   - Trên điện thoại đã cài app: bấm **Mở nhanh trong app** → app tự điền máy chủ và kết nối ngay (liên kết `familyvoip://connect?url=...`). Hoặc bấm **Sao chép địa chỉ**, mở app lần đầu và bấm **Dán địa chỉ đã sao chép**.
+   - Trong LAN không cần tên miền: bấm **Tìm máy chủ trong LAN** hoặc bấm biểu tượng điện thoại cạnh địa chỉ LAN.
+4. Sau lần đầu, app nhớ máy chủ và phiên đăng nhập; chỉ cần chọn hồ sơ để vào nhà (nhập PIN nếu có). Khi ra ngoài dùng 4G, địa chỉ `public_url` hoạt động miễn phí qua Cloudflare Tunnel/reverse proxy mà không cần mở cổng router.
 
 ### Nhận cuộc gọi, tin nhắn mới và cuộc gọi nhỡ khi app không mở
 

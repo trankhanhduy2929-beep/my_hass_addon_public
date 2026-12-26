@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1
+
+- **Cấu hình nhanh bằng tên miền**: tuỳ chọn `public_url` tự chuẩn hoá (tự thêm `https://` nếu thiếu, bỏ `/` cuối) để dùng ngay trong app và khi chia sẻ.
+- **Web Cài đặt → Gọi trên điện thoại**: thêm nút **Mở nhanh trong app** cho địa chỉ công khai (`public_url`) và biểu tượng điện thoại cho từng địa chỉ LAN. Bấm là mở app Gọi Gia Đình qua liên kết `familyvoip://connect?url=...`, app tự điền máy chủ và kết nối ngay.
+- **App Android 0.5.1**: nhận liên kết `familyvoip://connect?url=...` (từ nút trên web, QR/trình duyệt) để tự động kết nối; thêm nút **Dán địa chỉ đã sao chép** ở màn hình đầu (tự tách URL từ văn bản copy, chuẩn hoá, kết nối ngay). `versionCode` 6.
+- Tài liệu hướng dẫn dùng tên miền riêng (subdomain trỏ tới add-on HTTPS 8443 qua Cloudflare Tunnel/reverse proxy) và đặt `public_url`.
+- Không đổi SDK Android (vẫn `0.5.0`), không đổi giao thức hay dữ liệu.
+
 ## 0.5.0
 
 - **Giao diện tối ưu theo thiết bị**: bố cục mới dùng đúng không gian trên điện thoại nhỏ (320–430px), điện thoại xoay ngang, tablet, laptop và màn hình rộng:
