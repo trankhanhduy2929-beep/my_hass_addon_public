@@ -97,7 +97,7 @@ This table is generated automatically from the private release catalog after suc
 | VieNeu Vietnamese TTS | `0.1.6` | stable | `amd64, aarch64` | [Open](vieneu_tts/README.md) |
 | Voice Action Bridge VI Lite | `1.0.4` | stable | `amd64, aarch64` | [Open](voice-action-bridge-vi-lite/README.md) |
 | YouTube Music Lite | `2.4.0` | stable | `amd64, aarch64` | [Open](youtube_cast_addon/README.md) |
-| YouTube Pro | `5.24.0` | stable | `amd64, aarch64` | [Open](youtube_pro_addon/README.md) |
+| YouTube Pro | `5.25.0` | stable | `amd64, aarch64` | [Open](youtube_pro_addon/README.md) |
 
 <!-- AUTO-ADDON-CATALOG:END -->
 

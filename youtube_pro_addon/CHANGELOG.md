@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.25.0 - 2026-12-26
+
+- **Integration API v3** (tương thích ngược API v2): thêm `POST /api/integration/catalog/search`, `GET /api/integration/catalog/discovery`, `POST /api/integration/podcast/feed`, `GET/POST /api/integration/nct/quality`; mọi route vẫn yêu cầu Bearer token riêng và đi qua license gate.
+- **Trạng thái cho custom integration**: `/api/integration/status` bổ sung `sources`, `playback_groups`, `nct_quality`, `nct_account` (chỉ `logged_in`, `is_vip`, `vip_until` — không gồm token hay thông tin đăng nhập chi tiết).
+- **MV NhacCuaTui qua Integration API**: resolve video dùng `resolve_video_any`; phiên phát, nhóm loa, prefetch và refresh stream nhận đúng MV NCT progressive thay vì chỉ YouTube.
+- **Tìm kiếm/khám phá nguồn mới**: catalog hỗ trợ YouTube, Zing MP3, NhacCuaTui, Radio Browser và Podcast; giữ lọc bài không phát được của Zing/NCT và ưu tiên nội dung Việt Nam cho Radio/Podcast.
+- Add-on tests: **238 passed, 1 skipped** (thêm test catalog/search, catalog/discovery, podcast feed, NCT quality, status fields, auth token, resolve MV NCT); `node --check` qua; `ruff` **141** (không thêm mới). Live local: catalog search NCT/Zing/Radio/Podcast OK, podcast feed 120 tập, resolve MV NCT trả `video/mp4` 720p, client integration gọi API v3 OK.
+
 ## 5.24.0 - 2026-12-22
 
 - **Chọn chất lượng âm thanh NCT**: thêm bộ chọn trong tab NCT (Tự động ưu tiên 320kbps / 128kbps / 320kbps / Lossless FLAC nếu tài khoản VIP có quyền), lưu tùy chọn ở `/data/nct_settings.json`; client chọn đúng loại nếu NCT trả về, tự hạ về mức thấp hơn khi tài khoản không có quyền lossless.

@@ -1,4 +1,4 @@
-# YouTube Pro 5.22.5
+# YouTube Pro 5.25.0
 
 Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi YouTube Music Lite để có thể cài song song.
 
@@ -37,7 +37,7 @@ Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi 
 - **Hình trong hình (PiP)** cho video khi phát trên trình duyệt, kèm nút bật/tắt và trạng thái trong trình phát.
 - **Nghe tiếp khi tắt màn hình / chuyển app**: Media Session giữ phát nền, khoá màn hình có điều khiển; nhạc trên loa do add-on phát tiếp kể cả khi đóng trình duyệt.
 - Media Browser 3.2 native, tìm kiếm, playlist, hàng chờ và điều khiển next/previous/repeat/shuffle.
-- Integration API dùng Bearer token riêng; API quản trị vẫn chỉ mở qua Home Assistant Ingress.
+- Integration API v3 dùng Bearer token riêng; API quản trị vẫn chỉ mở qua Home Assistant Ingress. API v3 bổ sung kho nhạc cho custom integration (`catalog/search`, `catalog/discovery`, `podcast/feed`, `nct/quality`) và trả `sources`, `playback_groups`, `nct_quality`, `nct_account` (không gồm token) trong `/api/integration/status`.
 - License tự động có activation token, kiểm tra định kỳ và offline grace; add-on khóa bắt buộc khi chưa có key hợp lệ.
 
 ## Cài add-on
@@ -88,17 +88,18 @@ Panel YouTube Pro được mở cho mọi tài khoản Home Assistant đã đăn
 1. Chép `projects/youtube_pro/custom_components/youtube_pro` vào `/config/custom_components/youtube_pro`.
 2. Khởi động lại Home Assistant.
 3. Trong add-on, mở **Trang chủ → Hẹn giờ → Home Assistant integration** và sao chép token.
-4. Thêm integration **YouTube Pro**, giữ URL là `auto` (khuyến nghị), dán token và chọn loa mặc định. Integration tự dò add-on qua Supervisor/DNS nội bộ; chỉ nhập URL thủ công khi mạng có cấu hình đặc biệt.
+4. Thêm integration **YouTube Pro**, giữ URL là `auto` (khuyến nghị), dán token, chọn loa mặc định và nguồn tìm kiếm Media Browser. Integration tự dò add-on qua Supervisor/DNS nội bộ; chỉ nhập URL thủ công khi mạng có cấu hình đặc biệt.
 
-Các service:
+Custom integration **5.25.0** hỗ trợ đầy đủ add-on 5.25.0 / Integration API v3: duyệt và tìm kiếm YouTube, Zing MP3, NhacCuaTui, Radio Browser, Podcast; phát nhóm nhiều loa qua `entity_id` dạng danh sách; đổi chất lượng âm thanh NCT; xem chất lượng hiện tại qua sensor. Các service:
 
-- `youtube_pro.play`
-- `youtube_pro.play_playlist`
+- `youtube_pro.play` (nhận một hoặc nhiều `entity_id`, URL YouTube/NCT/Zing/Radio/Podcast, `media_kind: audio|video`)
+- `youtube_pro.play_playlist` (nhận một hoặc nhiều `entity_id`)
 - `youtube_pro.enqueue`
 - `youtube_pro.start_radio`
-- `youtube_pro.play_personal_mix`
-- `youtube_pro.listener_feedback`
 - `youtube_pro.set_timer`
+- `youtube_pro.set_quality` (`auto|128|320|lossless`)
+- `youtube_pro.pause`
+- `youtube_pro.resume`
 
 Service `youtube_pro.enqueue` nhận `entity_id` tùy chọn và `position: next|end`. Service `youtube_pro.start_radio` tạo đài phát cho đúng `media_player`, hỗ trợ audio/video và chế độ thay thế hoặc nối cuối hàng chờ.
 
