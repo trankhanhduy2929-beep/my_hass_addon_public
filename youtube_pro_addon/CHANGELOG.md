@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.26.2 - 2026-12-27
+
+- Sửa lỗ hổng điều khiển thủ công qua integration: trước đây khi loa không có phiên YouTube Pro (hoặc phiên đã bị xóa do ứng dụng khác chiếm loa), `youtube_pro.pause`/`resume`, nút play/pause/stop/next/previous trên entity Media Browser và `POST /api/integration/control` vẫn gửi thẳng `media_play`/`media_pause`/`media_stop`/`media_next_track`/`media_previous_track` tới loa, có thể dừng hoặc phát tiếp nhạc Music Assistant. Nay các lệnh này yêu cầu đúng phiên của add-on; không có phiên thì trả HTTP 409 và không gửi lệnh nào. `pause`/`play`/`stop` kiểm tra thêm `media_content_id` hiện tại của loa để không tác động nội dung khác; nếu loa đã đổi nguồn thì xóa phiên và không gửi lệnh.
+- Phiên đang chờ **Tiếp tục phát** sau khi add-on khởi động lại (chưa có active cast) sẽ tự resolve, phát lại và tua đúng `last_position` khi bấm phát, thay vì gửi `media_play` tới loa.
+- Tăng gunicorn từ 16 lên 32 thread để có dư lượng cho các luồng relay dài hạn (mỗi loa một thread), kết nối SSE của trình duyệt và các request API đồng thời.
+- Giữ nguyên Integration API v4 và tương thích custom integration **5.26.0**; không cần cập nhật integration.
+
 ## 5.26.1 - 2026-12-27
 
 - Sửa trường hợp Music Assistant đổi bài trong lúc YouTube Pro chờ thử lại. Trước khi phát lại, đổi relay/direct hoặc chuyển bài nhóm, add-on kiểm tra lại phiên và `media_content_id` của từng loa. URL nguồn chưa gửi, URL relay khác và tiêu đề trùng không xác nhận phiên.

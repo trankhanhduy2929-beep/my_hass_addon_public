@@ -1,4 +1,4 @@
-# YouTube Pro 5.26.1
+# YouTube Pro 5.26.2
 
 Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi YouTube Music Lite để có thể cài song song.
 
@@ -44,7 +44,7 @@ Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi 
 ## Cài add-on
 
 1. Chép thư mục `youtube_pro_addon` vào repository add-on local.
-2. Reload add-on store rồi cài **YouTube Pro 5.26.1**.
+2. Reload add-on store rồi cài **YouTube Pro 5.26.2**.
 3. Giữ port host `2032` nếu không có dịch vụ khác sử dụng cổng này. Không cần điền `media_base_url` trong cấu hình thông thường.
 4. Khởi động add-on và mở Web UI.
 
@@ -91,7 +91,7 @@ Panel YouTube Pro được mở cho mọi tài khoản Home Assistant đã đăn
 3. Trong add-on, mở **Trang chủ → Hẹn giờ → Home Assistant integration** và sao chép token.
 4. Thêm integration **YouTube Pro**, giữ URL là `auto` (khuyến nghị), dán token, chọn loa mặc định và nguồn tìm kiếm Media Browser. Integration tự dò add-on qua Supervisor/DNS nội bộ; chỉ nhập URL thủ công khi mạng có cấu hình đặc biệt.
 
-Custom integration **5.26.0** dùng với add-on **5.26.1** (Integration API v4): duyệt và tìm kiếm YouTube, Zing MP3, NhacCuaTui, Radio Browser, Podcast; phát nhóm nhiều loa qua `entity_id` dạng danh sách; đổi chất lượng âm thanh NCT; xem chất lượng hiện tại qua sensor; xóa phiên cũ của từng loa bằng `youtube_pro.clear_session`. Các service:
+Custom integration **5.26.0** dùng với add-on **5.26.2** (Integration API v4): duyệt và tìm kiếm YouTube, Zing MP3, NhacCuaTui, Radio Browser, Podcast; phát nhóm nhiều loa qua `entity_id` dạng danh sách; đổi chất lượng âm thanh NCT; xem chất lượng hiện tại qua sensor; xóa phiên cũ của từng loa bằng `youtube_pro.clear_session`. Các service:
 
 - `youtube_pro.play` (nhận một hoặc nhiều `entity_id`, URL YouTube/NCT/Zing/Radio/Podcast, `media_kind: audio|video`)
 - `youtube_pro.play_playlist` (nhận một hoặc nhiều `entity_id`)
@@ -116,7 +116,9 @@ data:
   stop_player: false
 ```
 
-Lệnh này chỉ xóa phiên của YouTube Pro. Nếu bạn chọn `stop_player: true`, add-on 5.26.1 chỉ gửi `media_stop` khi xác nhận loa đang phát đúng URL của phiên đó. Khi HA trả 404 hoặc báo đã gỡ entity, add-on tự xóa phiên. Lỗi mạng hoặc `unavailable` không đồng nghĩa với việc gỡ loa.
+Lệnh này chỉ xóa phiên của YouTube Pro. Nếu bạn chọn `stop_player: true`, add-on 5.26.2 chỉ gửi `media_stop` khi xác nhận loa đang phát đúng URL của phiên đó. Khi HA trả 404 hoặc báo đã gỡ entity, add-on tự xóa phiên. Lỗi mạng hoặc `unavailable` không đồng nghĩa với việc gỡ loa.
+
+Các lệnh `youtube_pro.pause`/`youtube_pro.resume` và nút điều khiển trên entity Media Browser chỉ tác động khi loa còn phiên YouTube Pro và vẫn báo đúng URL của phiên. Không có phiên thì add-on trả lỗi `Chưa có phiên phát cho thiết bị` (HTTP 409) và không gửi play/pause/stop/next/previous tới loa. Phiên đang chờ **Tiếp tục phát** sau khi add-on khởi động lại sẽ tự resolve và phát lại đúng vị trí đã lưu khi bạn bấm phát.
 
 ## License
 
