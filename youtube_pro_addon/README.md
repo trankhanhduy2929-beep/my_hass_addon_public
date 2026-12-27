@@ -1,4 +1,4 @@
-# YouTube Pro 5.25.0
+# YouTube Pro 5.26.0
 
 Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi YouTube Music Lite để có thể cài song song.
 
@@ -32,12 +32,13 @@ Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi 
 - **Tab NhacCuaTui (NCT)**: menu riêng, tìm bài hát hoặc chọn từ bảng xếp hạng (Top 50 thịnh hành, Nhạc Việt, Nhạc Hoa…), album/playlist rồi phát qua add-on; dùng API mới của NCT Flow (`graph.nct.vn`) và phát mp3 320kbps khi có. **Đăng nhập bằng tài khoản NCT hợp lệ** ngay trong tab NCT để phát các bài VIP mà tài khoản có quyền; add-on chỉ lưu JWT (file riêng quyền 600), không lưu mật khẩu. Có bộ chọn chất lượng 128/320/lossless (theo quyền tài khoản) và nút **Xem MV** khi NCT có MV (phát mp4 qua relay, dùng chung trình phát video). Không hỗ trợ đăng nhập Google của app NCT Flow và không sao chép DSP/HRTF/preset gốc; hiệu ứng âm thanh bên dưới là bản dựng nguyên bản bằng Web Audio.
 - **Tab Radio & Podcast**: hai tab con **Radio Browser** và **Podcast**, **ưu tiên nội dung Việt Nam** (đài `countrycode=VN`/tiếng Việt và podcast storefront VN hoặc có dấu tiếng Việt lên trước, sau đó mới mở rộng quốc tế). Radio tìm đài theo tên/thể loại/quốc gia hoặc chọn top nghe nhiều/bình chọn, phát luồng trực tiếp MP3/AAC/OGG qua relay live; có sẵn 7 đài **VOV** (VOV1, VOV2, VOV3, VOV5, English 24/7, Giao thông, Sonata) chạy HLS được ffmpeg chuyển sang MP3 khi phát. Podcast tìm show qua iTunes rồi mở danh sách tập từ RSS và phát file audio. Cả hai **không cần đăng nhập/API key**; chỉ cho URL công khai (chặn mạng nội bộ/SSRF).
 - **Lịch phát (Trang chủ → Hẹn giờ)**: playlist chạy hết rồi **tự dừng** (không lặp vô hạn); bật **Phát playlist ngẫu nhiên** sẽ chọn bài mở đầu và thứ tự ngẫu nhiên, ô này tự ẩn khi lịch là Dừng nhạc.
+- **An toàn phiên phát / không giành loa**: add-on chỉ nhận phiên và chỉ tự phát lại khi `media_content_id` của loa khớp đúng link media add-on đã gửi (kể cả link upstream của đúng token relay); nếu Music Assistant/TTS/ứng dụng khác đang phát nội dung khác thì buông phiên, không gửi `media_stop`, không tự phát lại. Phiên `stopped` không bao giờ tự chuyển lại `playing`; watchdog bỏ qua vị trí `0`/thiếu vị trí; tùy chọn **`auto_restart_stalled`** (bật mặc định) tắt hẳn việc tự phát lại khi đứng. Add-on tự xóa phiên cũ hơn 24 giờ hoặc phiên `stopped` quá hạn và tự dọn phiên khi entity không còn trong Home Assistant.
 - **Hiệu ứng âm thanh (browser)**: chọn preset EQ/DSP nguyên bản (Bass Boost, Vocal, Pop, Rock, Jazz, Classical, Nghe đêm, Live/Hall, AutoEQ, 3D/Wide) qua Web Audio API, kèm bật/tắt sóng nhạc visualizer trong trình phát; hiệu ứng chỉ áp dụng khi nghe trên trình duyệt, không áp cho cast/loa ngoài.
 - Video dùng progressive MP4 relay có Range support; HomePod/AirPlay tự dùng audio fallback.
 - **Hình trong hình (PiP)** cho video khi phát trên trình duyệt, kèm nút bật/tắt và trạng thái trong trình phát.
 - **Nghe tiếp khi tắt màn hình / chuyển app**: Media Session giữ phát nền, khoá màn hình có điều khiển; nhạc trên loa do add-on phát tiếp kể cả khi đóng trình duyệt.
 - Media Browser 3.2 native, tìm kiếm, playlist, hàng chờ và điều khiển next/previous/repeat/shuffle.
-- Integration API v3 dùng Bearer token riêng; API quản trị vẫn chỉ mở qua Home Assistant Ingress. API v3 bổ sung kho nhạc cho custom integration (`catalog/search`, `catalog/discovery`, `podcast/feed`, `nct/quality`) và trả `sources`, `playback_groups`, `nct_quality`, `nct_account` (không gồm token) trong `/api/integration/status`.
+- Integration API v4 dùng Bearer token riêng; API quản trị vẫn chỉ mở qua Home Assistant Ingress. API v4 giữ các route v3 (`catalog/search`, `catalog/discovery`, `podcast/feed`, `nct/quality`) và thêm `POST /api/integration/playback/clear` để xóa phiên theo loa mà mặc định không gửi `media_stop`; `/api/integration/status` trả `sources`, `playback_groups`, `nct_quality`, `nct_account` (không gồm token).
 - License tự động có activation token, kiểm tra định kỳ và offline grace; add-on khóa bắt buộc khi chưa có key hợp lệ.
 
 ## Cài add-on
@@ -90,7 +91,7 @@ Panel YouTube Pro được mở cho mọi tài khoản Home Assistant đã đăn
 3. Trong add-on, mở **Trang chủ → Hẹn giờ → Home Assistant integration** và sao chép token.
 4. Thêm integration **YouTube Pro**, giữ URL là `auto` (khuyến nghị), dán token, chọn loa mặc định và nguồn tìm kiếm Media Browser. Integration tự dò add-on qua Supervisor/DNS nội bộ; chỉ nhập URL thủ công khi mạng có cấu hình đặc biệt.
 
-Custom integration **5.25.0** hỗ trợ đầy đủ add-on 5.25.0 / Integration API v3: duyệt và tìm kiếm YouTube, Zing MP3, NhacCuaTui, Radio Browser, Podcast; phát nhóm nhiều loa qua `entity_id` dạng danh sách; đổi chất lượng âm thanh NCT; xem chất lượng hiện tại qua sensor. Các service:
+Custom integration **5.26.0** hỗ trợ đầy đủ add-on 5.26.0 / Integration API v4: duyệt và tìm kiếm YouTube, Zing MP3, NhacCuaTui, Radio Browser, Podcast; phát nhóm nhiều loa qua `entity_id` dạng danh sách; đổi chất lượng âm thanh NCT; xem chất lượng hiện tại qua sensor; xóa phiên cũ của từng loa bằng `youtube_pro.clear_session`. Các service:
 
 - `youtube_pro.play` (nhận một hoặc nhiều `entity_id`, URL YouTube/NCT/Zing/Radio/Podcast, `media_kind: audio|video`)
 - `youtube_pro.play_playlist` (nhận một hoặc nhiều `entity_id`)
@@ -98,6 +99,7 @@ Custom integration **5.25.0** hỗ trợ đầy đủ add-on 5.25.0 / Integratio
 - `youtube_pro.start_radio`
 - `youtube_pro.set_timer`
 - `youtube_pro.set_quality` (`auto|128|320|lossless`)
+- `youtube_pro.clear_session` (`entity_id`, tùy chọn `stop_player: false`)
 - `youtube_pro.pause`
 - `youtube_pro.resume`
 

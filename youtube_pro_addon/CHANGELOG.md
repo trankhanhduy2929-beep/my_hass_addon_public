@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.26.0 - 2026-12-27
+
+- **Sửa add-on tự phát lại bài cũ đè lên Music Assistant/ứng dụng khác**: chỉ nhận phiên và chỉ tự phát lại khi `media_content_id` của loa khớp đúng URL media add-on đã gửi cho token hiện tại (URL relay và URL upstream tương ứng của đúng token); bỏ so khớp theo tiêu đề. Khi loa phát `library://…`/nguồn khác, add-on buông phiên (`stopped`, `stop_requested`) và xóa `active_cast` nhưng **không gửi `media_stop`** tới loa, không can thiệp nhạc đang phát.
+- **Không tự phát lại phiên đã dừng**: `playback_handle_state` không chuyển phiên `stopped`/`completed`/`error` về `playing` (kể cả khi URL cũ còn khớp); `restart_stalled_playback` từ chối phiên đã dừng/`stop_requested`/thiếu URL sở hữu.
+- **Không coi vị trí 0 hoặc thiếu vị trí là đứng**: watchdog chỉ theo dõi khi loa báo `playing`, `media_content_id` khớp chính xác và `media_position > 0`; bỏ hẳn ước lượng/khởi động lại từ vị trí 0 hoặc thiếu. Thêm tùy chọn **`auto_restart_stalled`** (mặc định `true`; đặt `false` để tắt hoàn toàn việc tự phát lại khi đứng).
+- **Dọn phiên cũ và entity đã mất**: khi khởi động chỉ khôi phục phiên dở còn mới (timestamp trong 24 giờ), bỏ phiên `stopped`/`completed`/`error`/quá hạn; tôn trọng `restore_playback: false` (xóa danh sách phiên đã lưu thay vì giữ lại). Worker dọn phiên định kỳ và xử lý 404/entity bị gỡ khỏi Home Assistant; xóa phiên `stopped` cũ hơn 24 giờ.
+- **Integration API v4**: thêm `POST /api/integration/playback/clear` (Bearer token riêng) nhận `entity_id`, tùy chọn `stop_player` mặc định `false`; xóa phiên + `active_cast` + khỏi nhóm loa và lưu xuống đĩa mà không đụng nhạc bên ngoài. Custom integration 5.26.0 thêm service `youtube_pro.clear_session`.
+- Kiểm thử add-on: **251 passed, 1 skipped** (thêm test khớp `media_content_id` tuyệt đối không theo tiêu đề, Music Assistant/nguồn khác không bị `media_stop`, không revive phiên stopped/restored, bỏ phiên cũ >24h và `restore_playback=false`, watchdog bỏ qua vị trí 0/thiếu/khác URL, `monitor_cast_stall` bỏ qua vị trí 0/thiếu, option `auto_restart_stalled=false`, API clear phiên, cleanup entity 404 + phiên stopped cũ, URL upstream đúng token relay); `node --check` qua; ruff **141** (không thêm mới).
+
 ## 5.25.0 - 2026-12-26
 
 - **Integration API v3** (tương thích ngược API v2): thêm `POST /api/integration/catalog/search`, `GET /api/integration/catalog/discovery`, `POST /api/integration/podcast/feed`, `GET/POST /api/integration/nct/quality`; mọi route vẫn yêu cầu Bearer token riêng và đi qua license gate.
