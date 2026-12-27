@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.26.1 - 2026-12-27
+
+- Sửa trường hợp Music Assistant đổi bài trong lúc YouTube Pro chờ thử lại. Trước khi phát lại, đổi relay/direct hoặc chuyển bài nhóm, add-on kiểm tra lại phiên và `media_content_id` của từng loa. URL nguồn chưa gửi, URL relay khác và tiêu đề trùng không xác nhận phiên.
+- Khi loa đổi nguồn, add-on xóa phiên và gỡ riêng loa đó khỏi nhóm. Không gửi `media_stop` hoặc tua nhạc của ứng dụng khác. Lệnh tự chuyển bài đã xếp hàng cũng bị hủy khi phiên dừng hoặc bị thay thế.
+- Bỏ qua vị trí bằng 0, thiếu vị trí và lần đọc lặp lại cùng mốc `media_position_updated_at`. Đặt `auto_restart_stalled: false` để tắt cả phát lại và tự đổi đường truyền sau khi gửi lệnh phát. Không tự chuyển bài khi loa không còn báo ID của bài vừa phát.
+- Không lưu URL cast, token phát hoặc mã lượt phát vào tệp phiên và bản sao lưu JSON. Phiên chờ người dùng khôi phục không tính là phiên đang hoạt động. Thanh phát ngừng theo dõi loa khi phiên bị xóa, và mở lại trang không tự gửi video cũ tới loa.
+- Giữ Integration API v4. Dùng custom integration **5.26.0** để gọi `youtube_pro.clear_session`. Không cần tạo lại token integration.
+
 ## 5.26.0 - 2026-12-27
 
 - **Sửa add-on tự phát lại bài cũ đè lên Music Assistant/ứng dụng khác**: chỉ nhận phiên và chỉ tự phát lại khi `media_content_id` của loa khớp đúng URL media add-on đã gửi cho token hiện tại (URL relay và URL upstream tương ứng của đúng token); bỏ so khớp theo tiêu đề. Khi loa phát `library://…`/nguồn khác, add-on buông phiên (`stopped`, `stop_requested`) và xóa `active_cast` nhưng **không gửi `media_stop`** tới loa, không can thiệp nhạc đang phát.

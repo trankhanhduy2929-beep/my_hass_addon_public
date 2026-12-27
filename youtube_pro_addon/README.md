@@ -1,4 +1,4 @@
-# YouTube Pro 5.26.0
+# YouTube Pro 5.26.1
 
 Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi YouTube Music Lite để có thể cài song song.
 
@@ -32,7 +32,7 @@ Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi 
 - **Tab NhacCuaTui (NCT)**: menu riêng, tìm bài hát hoặc chọn từ bảng xếp hạng (Top 50 thịnh hành, Nhạc Việt, Nhạc Hoa…), album/playlist rồi phát qua add-on; dùng API mới của NCT Flow (`graph.nct.vn`) và phát mp3 320kbps khi có. **Đăng nhập bằng tài khoản NCT hợp lệ** ngay trong tab NCT để phát các bài VIP mà tài khoản có quyền; add-on chỉ lưu JWT (file riêng quyền 600), không lưu mật khẩu. Có bộ chọn chất lượng 128/320/lossless (theo quyền tài khoản) và nút **Xem MV** khi NCT có MV (phát mp4 qua relay, dùng chung trình phát video). Không hỗ trợ đăng nhập Google của app NCT Flow và không sao chép DSP/HRTF/preset gốc; hiệu ứng âm thanh bên dưới là bản dựng nguyên bản bằng Web Audio.
 - **Tab Radio & Podcast**: hai tab con **Radio Browser** và **Podcast**, **ưu tiên nội dung Việt Nam** (đài `countrycode=VN`/tiếng Việt và podcast storefront VN hoặc có dấu tiếng Việt lên trước, sau đó mới mở rộng quốc tế). Radio tìm đài theo tên/thể loại/quốc gia hoặc chọn top nghe nhiều/bình chọn, phát luồng trực tiếp MP3/AAC/OGG qua relay live; có sẵn 7 đài **VOV** (VOV1, VOV2, VOV3, VOV5, English 24/7, Giao thông, Sonata) chạy HLS được ffmpeg chuyển sang MP3 khi phát. Podcast tìm show qua iTunes rồi mở danh sách tập từ RSS và phát file audio. Cả hai **không cần đăng nhập/API key**; chỉ cho URL công khai (chặn mạng nội bộ/SSRF).
 - **Lịch phát (Trang chủ → Hẹn giờ)**: playlist chạy hết rồi **tự dừng** (không lặp vô hạn); bật **Phát playlist ngẫu nhiên** sẽ chọn bài mở đầu và thứ tự ngẫu nhiên, ô này tự ẩn khi lịch là Dừng nhạc.
-- **An toàn phiên phát / không giành loa**: add-on chỉ nhận phiên và chỉ tự phát lại khi `media_content_id` của loa khớp đúng link media add-on đã gửi (kể cả link upstream của đúng token relay); nếu Music Assistant/TTS/ứng dụng khác đang phát nội dung khác thì buông phiên, không gửi `media_stop`, không tự phát lại. Phiên `stopped` không bao giờ tự chuyển lại `playing`; watchdog bỏ qua vị trí `0`/thiếu vị trí; tùy chọn **`auto_restart_stalled`** (bật mặc định) tắt hẳn việc tự phát lại khi đứng. Add-on tự xóa phiên cũ hơn 24 giờ hoặc phiên `stopped` quá hạn và tự dọn phiên khi entity không còn trong Home Assistant.
+- **Dùng chung loa với Music Assistant**: khi loa báo nội dung khác, YouTube Pro xóa phiên của loa đó và gỡ loa khỏi nhóm mà không gửi lệnh dừng. Add-on so sánh `media_content_id` với đúng URL đã gửi tới từng loa. Cùng tiêu đề, cùng thời lượng, cùng máy chủ relay hoặc cùng URL nguồn phía sau relay đều không đủ để nhận phiên.
 - **Hiệu ứng âm thanh (browser)**: chọn preset EQ/DSP nguyên bản (Bass Boost, Vocal, Pop, Rock, Jazz, Classical, Nghe đêm, Live/Hall, AutoEQ, 3D/Wide) qua Web Audio API, kèm bật/tắt sóng nhạc visualizer trong trình phát; hiệu ứng chỉ áp dụng khi nghe trên trình duyệt, không áp cho cast/loa ngoài.
 - Video dùng progressive MP4 relay có Range support; HomePod/AirPlay tự dùng audio fallback.
 - **Hình trong hình (PiP)** cho video khi phát trên trình duyệt, kèm nút bật/tắt và trạng thái trong trình phát.
@@ -44,7 +44,7 @@ Add-on YouTube Pro cho Home Assistant, được tách riêng hoàn toàn khỏi 
 ## Cài add-on
 
 1. Chép thư mục `youtube_pro_addon` vào repository add-on local.
-2. Reload add-on store rồi cài **YouTube Pro 5.18.4**.
+2. Reload add-on store rồi cài **YouTube Pro 5.26.1**.
 3. Giữ port host `2032` nếu không có dịch vụ khác sử dụng cổng này. Không cần điền `media_base_url` trong cấu hình thông thường.
 4. Khởi động add-on và mở Web UI.
 
@@ -59,9 +59,9 @@ media_base_url: "http://192.168.1.20:2032"
 - `audio_prefer_m4a` (mặc định `true`): ưu tiên định dạng AAC/m4a, ổn định nhất cho Google Cast và AirPlay/HomePod.
 - `audio_max_bitrate_kbps` (mặc định `0`): giới hạn bitrate audio tối đa, `0` là không giới hạn. Ví dụ `128` để tiết kiệm băng thông.
 - `auto_skip_failed` (mặc định `true`): tự bỏ qua bài khi resolve/cast lỗi lặp lại.
-- Khi TTS/thông báo/automation khác chiếm loa, add-on **buông loa**: dừng phiên và không tự phát tiếp (tránh bật/tắt liên tục hoặc phát lại từ đầu). Bấm **Phát** để nghe lại.
+- `auto_restart_stalled` (mặc định `true`): đặt `false` để tắt cả phát lại khi đứng và tự đổi giữa relay/direct sau khi gửi lệnh phát. Khi bật, add-on bỏ qua vị trí bằng 0, vị trí thiếu và các lần đọc lại cùng một mốc thời gian. Nếu thiết bị ẩn hoặc đổi `media_content_id`, tính năng tự phát lại và tự chuyển bài có thể không hoạt động. Bạn vẫn có thể chọn bài mới theo cách thủ công.
 - `sleep_fade` (mặc định `true`): giảm dần âm lượng trước khi sleep timer dừng nhạc.
-- `restore_playback` (mặc định `true`): giữ phiên phát dở khi add-on khởi động lại và hiện nút **Tiếp tục phát** để bạn tự khôi phục đúng vị trí; không tự giành loa.
+- `restore_playback` (mặc định `true`): khi khởi động lại, chỉ giữ phiên dở trong 24 giờ để bạn chủ động bấm **Tiếp tục phát**. Đặt `false` để bỏ các phiên đã lưu lúc khởi động. Tùy chọn này không xóa playlist, lịch sử hay hàng chờ chung.
 - `video_max_height` (mặc định `720`): giới hạn chiều cao video tối đa cho trình chọn chất lượng.
 - `video_high_resolution` (mặc định `true`): độ phân giải 1080p/1440p/2160p được ghép từ luồng hình và tiếng tách rời bằng ffmpeg (stream copy). Chỉ áp dụng cho trình duyệt và thiết bị Cast phát được video; AirPlay/Apple TV giữ progressive/audio. Tự tạm tắt 6 giờ nếu ffmpeg lỗi liên tiếp và tự hạ cấp khi không tương thích.
 - `video_subtitles` (mặc định `true`): tải phụ đề (ưu tiên tiếng Việt, rồi tiếng Anh) cho YouTube → Video và hiển thị trên trình phát; cache 24 giờ.
@@ -91,7 +91,7 @@ Panel YouTube Pro được mở cho mọi tài khoản Home Assistant đã đăn
 3. Trong add-on, mở **Trang chủ → Hẹn giờ → Home Assistant integration** và sao chép token.
 4. Thêm integration **YouTube Pro**, giữ URL là `auto` (khuyến nghị), dán token, chọn loa mặc định và nguồn tìm kiếm Media Browser. Integration tự dò add-on qua Supervisor/DNS nội bộ; chỉ nhập URL thủ công khi mạng có cấu hình đặc biệt.
 
-Custom integration **5.26.0** hỗ trợ đầy đủ add-on 5.26.0 / Integration API v4: duyệt và tìm kiếm YouTube, Zing MP3, NhacCuaTui, Radio Browser, Podcast; phát nhóm nhiều loa qua `entity_id` dạng danh sách; đổi chất lượng âm thanh NCT; xem chất lượng hiện tại qua sensor; xóa phiên cũ của từng loa bằng `youtube_pro.clear_session`. Các service:
+Custom integration **5.26.0** dùng với add-on **5.26.1** (Integration API v4): duyệt và tìm kiếm YouTube, Zing MP3, NhacCuaTui, Radio Browser, Podcast; phát nhóm nhiều loa qua `entity_id` dạng danh sách; đổi chất lượng âm thanh NCT; xem chất lượng hiện tại qua sensor; xóa phiên cũ của từng loa bằng `youtube_pro.clear_session`. Các service:
 
 - `youtube_pro.play` (nhận một hoặc nhiều `entity_id`, URL YouTube/NCT/Zing/Radio/Podcast, `media_kind: audio|video`)
 - `youtube_pro.play_playlist` (nhận một hoặc nhiều `entity_id`)
@@ -104,6 +104,19 @@ Custom integration **5.26.0** hỗ trợ đầy đủ add-on 5.26.0 / Integratio
 - `youtube_pro.resume`
 
 Service `youtube_pro.enqueue` nhận `entity_id` tùy chọn và `position: next|end`. Service `youtube_pro.start_radio` tạo đài phát cho đúng `media_player`, hỗ trợ audio/video và chế độ thay thế hoặc nối cuối hàng chờ.
+
+### Xóa phiên cũ trên một loa
+
+Trong **Công cụ nhà phát triển → Hành động**, thay `media_player.loa_phong_khach` bằng ID của loa thực, không dùng entity Media Browser ảo:
+
+```yaml
+action: youtube_pro.clear_session
+data:
+  entity_id: media_player.loa_phong_khach
+  stop_player: false
+```
+
+Lệnh này chỉ xóa phiên của YouTube Pro. Nếu bạn chọn `stop_player: true`, add-on 5.26.1 chỉ gửi `media_stop` khi xác nhận loa đang phát đúng URL của phiên đó. Khi HA trả 404 hoặc báo đã gỡ entity, add-on tự xóa phiên. Lỗi mạng hoặc `unavailable` không đồng nghĩa với việc gỡ loa.
 
 ## License
 
