@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.26.3 - 2026-12-28
+
+- Lọc access log của gunicorn để các request polling thành công không còn làm đầy bộ đệm log Supervisor (1000 dòng, trước đây đầy sau khoảng 4 giờ): `GET/HEAD` trả dưới 400 tới `/api/integration/status` (15 giây/lần), `/api/health` (60 giây/lần) và `/api/state` (trình duyệt poll khi phát trên loa) không ghi vào access log. Response lỗi từ 400 trở lên trên các đường này, mọi request khác, log sự kiện/cast/relay và error log vẫn giữ nguyên.
+- Thêm `gunicorn_logger.py` với `YouTubeProLogger` và `should_log_access()`; `run.sh` dùng `--logger-class gunicorn_logger.YouTubeProLogger`. Giữ 32 thread, Integration API v4 và tương thích custom integration 5.26.0.
+
 ## 5.26.2 - 2026-12-27
 
 - Sửa lỗ hổng điều khiển thủ công qua integration: trước đây khi loa không có phiên YouTube Pro (hoặc phiên đã bị xóa do ứng dụng khác chiếm loa), `youtube_pro.pause`/`resume`, nút play/pause/stop/next/previous trên entity Media Browser và `POST /api/integration/control` vẫn gửi thẳng `media_play`/`media_pause`/`media_stop`/`media_next_track`/`media_previous_track` tới loa, có thể dừng hoặc phát tiếp nhạc Music Assistant. Nay các lệnh này yêu cầu đúng phiên của add-on; không có phiên thì trả HTTP 409 và không gửi lệnh nào. `pause`/`play`/`stop` kiểm tra thêm `media_content_id` hiện tại của loa để không tác động nội dung khác; nếu loa đã đổi nguồn thì xóa phiên và không gửi lệnh.
