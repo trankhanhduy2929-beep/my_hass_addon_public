@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.3
+
+- **Chế độ demo cho Google Play review**: màn hình đầu có nút **Dùng thử bản demo (không cần máy chủ)**. Bản demo mở giao diện Gọi Gia Đình thật trên WebView với dữ liệu mẫu cục bộ (gia đình Demo, 5 thành viên, nhóm trò chuyện, tin nhắn, lịch sử cuộc gọi, hồ sơ, cài đặt). Không cần máy chủ, không gọi mạng, không dùng micro/camera thật.
+  - Mock REST API + WebSocket + native bridge trong `android/demo-assets/demo-mock.js`: gửi tin có tự động trả lời, gọi thoại/video mô phỏng (video canvas, lọc ồn, đường âm thanh, thông số), cuộc gọi đến thử, thêm/sửa thành viên, đổi tên nhà, tạo nhóm, gửi ảnh, đăng nhập lại hồ sơ khác.
+  - Thanh **DEMO** cố định trên đầu giao diện: ghi rõ dữ liệu mẫu trên máy, nút **Gọi đến thử** và **Thoát demo** (trở lại màn hình nhập máy chủ). Giữ nguyên brand, light/dark, responsive 320–1920px.
+  - Asset demo đóng gói lúc build từ `app/static` + `android/demo-assets`: task Gradle `prepareDemoAssets` và bước chuẩn bị trong `build_apk.sh`.
+- **App Android 0.5.3**: `versionCode` 8; ký cùng upload key; cài đè trực tiếp 0.4.0/0.5.0/0.5.1/0.5.2. Thêm `DemoBridge` (JavaScript interface `FamilyVoipDemo`) và `DemoWebViewClient` phục vụ asset tại `https://demo.familyvoip.local/`.
+- **Add-on 0.5.3**: bump version đồng bộ cùng kho mã; không đổi API, giao diện web, giao thức hay dữ liệu (Docker image mới chỉ đổi nhãn phiên bản và tài liệu/Android source). SDK Android giữ `0.5.1`.
+- Tài liệu `PLAY_STORE.md`: hướng dẫn reviewer (App access), khai báo foreground service/quyền và checklist trước khi upload Play.
+
 ## 0.5.2
 
 - **Sửa màn hình đen sau khi đăng nhập trên tablet Android 16**:
