@@ -1,13 +1,13 @@
 # TinyASR Vietnamese STT
 
-Nhận dạng giọng nói tiếng Việt cục bộ bằng TinyASR (INT4 Zipformer, model `vi` khoảng 39,3 MiB), mở Wyoming STT server ở cổng `10300` và trang thử ghi âm/tệp WAV ở ingress.
+Nhận dạng giọng nói tiếng Việt cục bộ bằng TinyASR (INT4 Zipformer, model `vi` khoảng 39,3 MiB), mở Wyoming STT server ở cổng `10500` và trang thử ghi trực tiếp/tệp WAV ở ingress.
 
 ## Cài đặt nhanh
 
 1. Bấm **Start** và chờ log báo `TinyASR ready` (lần đầu tải model từ Hugging Face, khoảng 41 MiB).
-2. **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Wyoming**: host `local-tinyasr_stt` (hoặc IP của Home Assistant), port `10300`.
+2. **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Wyoming**: host `local-tinyasr_stt` (hoặc IP của Home Assistant), port `10500`.
 3. Trong pipeline **Assist**, chọn engine `tinyasr` cho Speech-to-text.
-4. Mở panel **TinyASR STT** để thử ghi âm hoặc tải tệp WAV.
+4. Mở panel **TinyASR STT** để thử **Ghi trực tiếp** (chữ hiện dần khi nói) hoặc tải tệp WAV.
 
 ## Options
 
@@ -24,8 +24,9 @@ Nhận dạng giọng nói tiếng Việt cục bộ bằng TinyASR (INT4 Zipfor
 
 - Model lưu ở `/data/models`; `models/*` được loại khỏi backup và tải lại khi cần.
 - Add-on dùng được offline sau lần tải model đầu tiên.
-- Không có streaming partial; transcript trả về sau khi kết thúc câu nói.
-- Giới hạn 120 giây mỗi lần nhận dạng, upload tối đa 16 MiB.
+- Trang ingress có **Ghi trực tiếp** qua WebSocket: chữ hiện dần khi đang nói; bấm **Dừng ghi** để chốt kết quả. Cần mở Home Assistant qua HTTPS để trình duyệt cho phép dùng micro.
+- Tích hợp Wyoming trả transcript sau khi kết thúc câu nói (không có partial).
+- Giới hạn 120 giây mỗi lần nhận dạng/ghi trực tiếp, upload tối đa 16 MiB.
 - Lỗi thường gặp:
   - `Cannot fetch models.json`: kiểm tra DNS/mạng tới `huggingface.co`, bấm **Thử tải lại** ở trang ingress.
-  - Wyoming không kết nối: thử IP của Home Assistant thay cho `local-tinyasr_stt`, kiểm tra cổng `10300`.
+  - Wyoming không kết nối: thử IP của Home Assistant thay cho `local-tinyasr_stt`, kiểm tra cổng `10500`.

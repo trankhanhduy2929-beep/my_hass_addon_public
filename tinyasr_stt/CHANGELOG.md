@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Đổi cổng Wyoming từ `10300` sang `10500` (config add-on, server, trang ingress, tài liệu).
+- Thêm **Ghi trực tiếp** trên trang ingress: thu micro, gửi PCM 16 kHz qua WebSocket `/api/live`, hiển thị chữ đang nhận dạng ngay khi nói (phần đã chốt đậm, phần tạm màu nhạt) và chốt kết quả khi bấm **Dừng ghi** hoặc chạm giới hạn 120 giây. Dùng `Session` streaming của TinyASR qua wrapper Rust.
+- Vẫn giữ cách chọn tệp WAV để test.
+
 ## 0.1.0
 
 - Add-on Home Assistant đầu tiên cho TinyASR tiếng Việt: Wyoming STT server (cổng 10300), trang ingress thử ghi âm/WAV (cổng 8099).

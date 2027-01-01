@@ -1,10 +1,11 @@
 # TinyASR STT cho Home Assistant
 
-Add-on Home Assistant nhận dạng giọng nói tiếng Việt ngay trên máy chạy Home Assistant bằng [TinyASR](https://github.com/dkaraush/tinyasr): model Zipformer lượng tử hóa INT4, file tiếng Việt `vi.tzf` khoảng 39,3 MiB. Add-on mở một Wyoming STT server ở cổng `10300` để tích hợp **Wyoming** có sẵn của Home Assistant dùng làm engine Speech-to-text cho Assist, kèm trang ingress để thử ghi âm hoặc tải tệp WAV.
+Add-on Home Assistant nhận dạng giọng nói tiếng Việt ngay trên máy chạy Home Assistant bằng [TinyASR](https://github.com/dkaraush/tinyasr): model Zipformer lượng tử hóa INT4, file tiếng Việt `vi.tzf` khoảng 39,3 MiB. Add-on mở một Wyoming STT server ở cổng `10500` để tích hợp **Wyoming** có sẵn của Home Assistant dùng làm engine Speech-to-text cho Assist, kèm trang ingress để **ghi trực tiếp** (chữ hiện dần khi nói) hoặc tải tệp WAV để thử.
 
 - Model tiếng Việt: `vi.tzf` (41.179.177 byte), Silero VAD, `tinypar` để ngắt câu/đoạn. Add-on tải từ Hugging Face `TelegramMessenger/TinyASR` ở lần chạy đầu, sau đó chạy offline.
 - Suy luận trên CPU bằng thư viện Rust gốc của TinyASR (không cần GPU, PyTorch hay onnxruntime Python).
 - Không cần custom component, không cần quyền Supervisor.
+- Trang ingress có **Ghi trực tiếp** qua WebSocket: thu micro trong trình duyệt, gửi PCM 16 kHz lên add-on, hiển thị chữ đang nhận dạng ngay khi nói (phần đã chốt và phần tạm), bấm **Dừng ghi** để chốt kết quả; vẫn giữ tải tệp WAV.
 - Kiến trúc image: `amd64`, `aarch64`.
 - Kết quả đo trên máy test 2 vCPU (không phải GPU): nạp model 0,31 s; 6,6 s audio tiếng Việt nhận dạng trong 0,86–0,99 s (khoảng 6,7–7,7 lần thời gian thực); RSS tiến trình khoảng 93 MB.
 
@@ -27,13 +28,13 @@ Repo private là nguồn phát triển; CI build image đa kiến trúc `ghcr.io
 2. Tải lại trang Add-on Store, cài **TinyASR Vietnamese STT**, bấm **Start**, mở tab **Log** và chờ dòng `TinyASR ready: model=vi ...`. Lần đầu add-on tải model; thời gian tùy tốc độ mạng.
 3. Vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Wyoming**:
    - Host: `local-tinyasr_stt`
-   - Port: `10300`
+   - Port: `10500`
 
-   Nếu Home Assistant không phân giải được hostname trên, dùng IP của Home Assistant; cổng `10300` đã được map ra host.
+   Nếu Home Assistant không phân giải được hostname trên, dùng IP của Home Assistant; cổng `10500` đã được map ra host.
 4. Trong pipeline **Assist**, chọn engine `tinyasr` ở phần **Speech-to-text**.
 5. Mở panel **TinyASR STT** (trang ingress) để ghi âm thử hoặc tải tệp WAV và xem kết quả, thời gian xử lý, trạng thái model.
 
-Bạn cũng có thể gọi thẳng Wyoming server từ máy khác trong mạng LAN bằng `tcp://<IP-HA>:10300`.
+Bạn cũng có thể gọi thẳng Wyoming server từ máy khác trong mạng LAN bằng `tcp://<IP-HA>:10500`.
 
 ## Options
 
@@ -64,6 +65,15 @@ hotwords: |-
   công tắc đèn cầu thang
 ```
 
+## Ghi trực tiếp trên trang ingress
+
+1. Mở panel **TinyASR STT** (ingress) và bấm **Ghi trực tiếp**.
+2. Cho phép trình duyệt dùng micro nếu được hỏi. Chữ bắt đầu hiện dần khi bạn nói: phần đã chốt màu đậm, phần đang suy luận màu nhạt kèm con trỏ.
+3. Bấm **Dừng ghi** khi nói xong (hoặc để add-on tự dừng ở 120 giây). Add-on hoàn tất câu cuối, trả về transcript đầy đủ kèm thời lượng audio và ngôn ngữ.
+4. Bấm **Sao chép** để lấy transcript; **Chọn tệp WAV** vẫn dùng để test với tệp có sẵn.
+
+Luồng kỹ thuật: trình duyệt gửi PCM 16-bit 16 kHz mono qua WebSocket `GET /api/live`; server đẩy từng chunk 100 ms vào `Session` streaming của TinyASR (streaming pass + full-context re-decode) và trả các sự kiện `partial`/`final` dạng JSON. Micro trình duyệt chỉ hoạt động trên HTTPS (Home Assistant ingress dùng HTTPS) hoặc `http://localhost`; nếu mở bằng HTTP qua IP LAN, trình duyệt sẽ chặn micro.
+
 ## Model: tải, cache và cập nhật
 
 - Thư mục lưu model: `/data/models` (gồm `vi.tzf`, `silero_vad.onnx`, `tinypar.tpar`, `manifest.json`, bản cache `models.json`).
@@ -88,10 +98,10 @@ tinyasr_stt/
 │   ├── server.py                # entrypoint, chạy Wyoming server + HTTP ingress
 │   ├── config.py                # parse options, tự chọn số luồng
 │   ├── model_store.py           # tải/giải nén/kiểm tra model, quy tắc phiên bản
-│   ├── native.py                # ctypes gọi libtinyasr_stt.so
-│   ├── engine_manager.py        # nạp model, chọn ngôn ngữ, thống kê
+│   ├── native.py                # ctypes gọi libtinyasr_stt.so (nhận dạng file + phiên live)
+│   ├── engine_manager.py        # nạp model, chọn ngôn ngữ, phiên live, thống kê
 │   ├── wyoming_handler.py       # giao thức Wyoming STT
-│   ├── http_api.py              # API ingress + trang thử
+│   ├── http_api.py              # API ingress + WebSocket /api/live + trang thử
 │   ├── audio_utils.py           # giải mã WAV PCM, resample 16 kHz
 │   └── static/                  # index.html, style.css, app.js, favicon.svg
 ├── wrapper/                     # crate Rust cdylib bọc API tinyasr
@@ -99,16 +109,16 @@ tinyasr_stt/
 └── tests/test_addon.py          # test resolver, option, WAV, manifest offline
 ```
 
-- `wrapper/` biên dịch upstream TinyASR thành `libtinyasr_stt.so` với C ABI nhỏ: nạp model từ đĩa, đặt số luồng, liệt kê ngôn ngữ, nhận dạng một buffer PCM float32 16 kHz và trả JSON. Wrapper dùng mutex để tuần tự hóa suy luận và bắt panic ở biên FFI.
-- `app/engine_manager.py` chạy nạp model và suy luận trên một worker thread duy nhất, nên nhiều request đồng thời không tranh CPU và RAM.
+- `wrapper/` biên dịch upstream TinyASR thành `libtinyasr_stt.so` với C ABI nhỏ: nạp model từ đĩa, đặt số luồng, liệt kê ngôn ngữ, nhận dạng một buffer PCM float32 16 kHz, và mở phiên streaming (`tinyasr_stt_session_new/push/finish/free`) trả JSON sự kiện. Model được giữ bằng `Arc` dùng chung cho các phiên; wrapper bắt panic ở biên FFI.
+- `app/engine_manager.py` chạy nạp model, suy luận và các phiên live trên một worker thread duy nhất, nên nhiều request đồng thời không tranh CPU và RAM.
 - Wyoming server dùng thư viện `wyoming` chính thức. Với mỗi câu lệnh, add-on nhận `Transcribe` (ngôn ngữ, tên/thuật ngữ gợi ý), các `AudioChunk` 16 kHz mono 16-bit (tự chuyển đổi nếu client gửi định dạng khác), rồi trả `Transcript` sau `AudioStop`. `Describe` trả `Info` với một ASR program `tinyasr`, một model `vi`, `requires_external_vad=False` vì TinyASR đã có Silero VAD và end-of-turn head.
-- Trang ingress gọi các API nội bộ: `GET /health`, `GET /api/status`, `POST /api/transcribe` (multipart trường `audio` hoặc raw body WAV), `POST /api/retry`. `GET /health` luôn trả 200 khi tiến trình còn sống để watchdog không restart add-on trong lúc đang tải model.
+- Trang ingress gọi các API nội bộ: `GET /health`, `GET /api/status`, `POST /api/transcribe` (multipart trường `audio` hoặc raw body WAV), `POST /api/retry`, và WebSocket `GET /api/live` (nhận PCM16 16 kHz mono, gửi JSON `ready`/`partial`/`final`/`error`). `GET /health` luôn trả 200 khi tiến trình còn sống để watchdog không restart add-on trong lúc đang tải model.
 
 ## Giới hạn
 
 - Mỗi lần nhận dạng dùng đúng một ngôn ngữ. Bản này không bật `tinylid` tự nhận diện ngôn ngữ; mặc định là `vi`.
-- Add-on dùng lượt giải mã full-context cho cả câu (`Transcription`), chính xác hơn streaming, và trả transcript sau `AudioStop`. Không có partial transcript trong lúc người dùng đang nói.
-- Giới hạn 120 giây audio mỗi request Wyoming và mỗi lần upload; upload tối đa 16 MiB.
+- Tích hợp Wyoming dùng lượt giải mã full-context cho cả câu (`Transcription`), chính xác hơn streaming, và trả transcript sau `AudioStop`; không có partial transcript trên đường Wyoming. Trang ingress thì có partial thời gian thực qua `Session` streaming.
+- Giới hạn 120 giây audio mỗi request Wyoming, mỗi phiên ghi trực tiếp và mỗi lần upload; upload tối đa 16 MiB.
 - Trang thử nhận WAV PCM 8/16/24/32-bit, mono hoặc đa kênh; tự resample về 16 kHz mono bằng `soxr` (fallback nội suy tuyến tính nếu thiếu `soxr`). Không nhận WAV float/ADPCM, MP3, M4A.
 - Trang ingress chỉ có giao diện sáng, không phụ thuộc CDN/font ngoài.
 
@@ -128,7 +138,7 @@ cargo build --release --locked --offline
 # Chạy thử cục bộ (không cần HA)
 cd ../app
 TINYASR_STT_LIB=../wrapper/target/release/libtinyasr_stt.so python3 server.py \
-  --data-dir /tmp/tinyasr-data --wyoming-port 10300 --ingress-port 8099
+  --data-dir /tmp/tinyasr-data --wyoming-port 10500 --ingress-port 8099
 ```
 
 CI build image `ghcr.io/trankhanhduy2929-beep/tinyasr_stt` cho `amd64` và `aarch64` bằng `docker build tinyasr_stt` (context là thư mục add-on).

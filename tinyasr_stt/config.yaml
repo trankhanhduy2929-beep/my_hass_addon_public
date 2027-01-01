@@ -1,5 +1,5 @@
 name: TinyASR Vietnamese STT
-version: "0.1.0"
+version: "0.2.0"
 slug: tinyasr_stt
 description: >-
   Nhận dạng giọng nói tiếng Việt cục bộ bằng TinyASR (INT4 Zipformer, ~39 MiB)
@@ -18,9 +18,9 @@ panel_icon: mdi:account-voice
 panel_title: TinyASR STT
 host_network: false
 ports:
-  10300/tcp: 10300
+  10500/tcp: 10500
 ports_description:
-  10300/tcp: Wyoming STT API
+  10500/tcp: Wyoming STT API
 watchdog: "http://[HOST]:[PORT:8099]/health"
 backup_exclude:
   - models/*
