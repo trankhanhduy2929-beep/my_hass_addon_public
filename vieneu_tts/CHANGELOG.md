@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7 - 2027-01-01
+
+- Sửa hướng dẫn kết nối Wyoming trong trang ingress, README và mục xử lý sự cố:
+  dùng **Tên máy chủ** hiển thị ở tab **Thông tin** của add-on (dạng
+  `<mã>-vieneu-tts`, ví dụ `011a0c26-vieneu-tts`) hoặc IP của Home Assistant,
+  port `10400`. Bỏ hướng dẫn `local-vieneu_tts` vì Supervisor không cấp hostname
+  đó cho add-on cài từ repository GitHub.
 ## 0.1.6 - 2026-12-17
 
 - **Khởi động nhanh, không phụ thuộc mạng khi đã có cache**: bọc

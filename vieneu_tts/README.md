@@ -42,11 +42,15 @@ sang repo public sau khi CI chạy xong.
    tab **Log** và chờ dòng `Model ready` / `Warm-up complete`. Lần đầu tải model
    có thể mất vài phút tùy tốc độ mạng.
 3. Vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Wyoming**:
-   - Host: `local-vieneu_tts`
+   - Host: tên máy chủ ghi ở mục **Tên máy chủ** trong tab **Thông tin** của
+     add-on (dạng `<mã>-vieneu-tts`, ví dụ `011a0c26-vieneu-tts`)
    - Port: `10400`
 
-   Nếu HA Core không phân giải được hostname trên, dùng IP của Home Assistant;
-   cổng 10400 đã được map ra host.
+   Không dùng `local-vieneu_tts`: add-on cài từ repository GitHub được Supervisor
+   cấp hostname dạng `<mã kho>-vieneu-tts`, không phải `local-...` (chỉ add-on
+   đặt thủ công trong thư mục `addons/` mới có dạng `local-vieneu-tts`). Nếu HA
+   Core không phân giải được hostname, dùng IP của Home Assistant; cổng 10400 đã
+   được map ra host.
 4. Home Assistant tạo entity `tts.vieneu_tts`. Gọi thử:
 
    ```yaml
@@ -215,9 +219,11 @@ không còn chờ 3–30 giây như trước và không bị treo khi DNS lỗi.
 ## Xử lý sự cố
 
 - **Wyoming báo không kết nối được:** xem log add-on, tìm dòng
-  `Wyoming TTS listening on 0.0.0.0:10400`. Kiểm tra host `local-vieneu_tts`,
-  port `10400`. Server trả lời `Describe` ngay khi model còn đang tải; request
-  tổng hợp sẽ chờ đến khi model sẵn sàng.
+  `Wyoming TTS listening on 0.0.0.0:10400`. Kiểm tra host là **Tên máy chủ** ở
+  tab **Thông tin** của add-on (ví dụ `011a0c26-vieneu-tts`), không dùng
+  `local-vieneu_tts`; hoặc dùng IP của Home Assistant, port `10400`. Server trả
+  lời `Describe` ngay khi model còn đang tải; request tổng hợp sẽ chờ đến khi
+  model sẵn sàng.
 - **Model không tải được:** thường do mạng tới Hugging Face. Xem log, kiểm tra
   mạng của Home Assistant rồi restart add-on hoặc bấm **Đọc thử** để thử lại.
 - **Tiếng bị méo/rè:** kiểm tra `precision`; đổi về `fp32` nếu đang dùng `int8`
