@@ -1,0 +1,41 @@
+name: TinyASR Vietnamese STT
+version: "0.1.0"
+slug: tinyasr_stt
+description: >-
+  Nhận dạng giọng nói tiếng Việt cục bộ bằng TinyASR (INT4 Zipformer, ~39 MiB)
+  qua giao thức Wyoming cho Home Assistant Assist.
+url: "https://github.com/trankhanhduy2929-beep/my_hass_addon_public"
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8099
+ingress_stream: false
+panel_icon: mdi:account-voice
+panel_title: TinyASR STT
+host_network: false
+ports:
+  10300/tcp: 10300
+ports_description:
+  10300/tcp: Wyoming STT API
+watchdog: "http://[HOST]:[PORT:8099]/health"
+backup_exclude:
+  - models/*
+options:
+  language: vi
+  beam_size: 4
+  threads: 0
+  preload_model: true
+  hotwords: ""
+  log_level: info
+schema:
+  language: str
+  beam_size: int(1,8)
+  threads: int(0,32)
+  preload_model: bool
+  hotwords: str
+  log_level: list(trace|debug|info|warning|error)
+image: "ghcr.io/trankhanhduy2929-beep/tinyasr_stt"

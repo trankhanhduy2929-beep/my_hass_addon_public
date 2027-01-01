@@ -1,0 +1,32 @@
+configuration:
+  language:
+    name: Ngôn ngữ
+    description: >-
+      Mã ngôn ngữ TinyASR (mặc định vi cho tiếng Việt). Có thể dùng mã có vùng
+      như vi-VN; add-on tự chọn model phù hợp trong models.json của TinyASR.
+      Đổi sang ngôn ngữ khác sẽ tải model tương ứng (khoảng 30–39 MiB).
+  beam_size:
+    name: Beam size
+    description: >-
+      Độ rộng beam của lượt giải mã full-context. 4 là mặc định của TinyASR
+      (cân bằng độ chính xác và tốc độ); 1 là tham lam, nhanh nhất.
+  threads:
+    name: Số luồng CPU
+    description: >-
+      Số luồng cho các bước tính toán nặng. 0 = tự động: số nhân hiệu năng cao
+      (fast cores) nếu kernel công bố, tối đa 8 luồng.
+  preload_model:
+    name: Tải model khi khởi động
+    description: >-
+      Tải và nạp model ngay khi add-on khởi động để sẵn sàng nhận dạng. Tắt để
+      tải ở request nhận dạng đầu tiên (tiết kiệm RAM khi chưa dùng).
+  hotwords:
+    name: Từ khóa gợi ý
+    description: >-
+      Danh sách tên riêng, tên thiết bị, địa danh… giúp model nhận dạng chính
+      xác hơn. Mỗi từ/cụm từ một dòng hoặc cách nhau bằng dấu phẩy (tối đa 200
+      cụm từ). Home Assistant cũng tự gửi tên entity/thuật ngữ của Assist làm
+      gợi ý khi có.
+  log_level:
+    name: Mức log
+    description: Mức chi tiết của log add-on.

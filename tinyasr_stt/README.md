@@ -1,0 +1,140 @@
+# TinyASR STT cho Home Assistant
+
+Add-on Home Assistant nhận dạng giọng nói tiếng Việt ngay trên máy chạy Home Assistant bằng [TinyASR](https://github.com/dkaraush/tinyasr): model Zipformer lượng tử hóa INT4, file tiếng Việt `vi.tzf` khoảng 39,3 MiB. Add-on mở một Wyoming STT server ở cổng `10300` để tích hợp **Wyoming** có sẵn của Home Assistant dùng làm engine Speech-to-text cho Assist, kèm trang ingress để thử ghi âm hoặc tải tệp WAV.
+
+- Model tiếng Việt: `vi.tzf` (41.179.177 byte), Silero VAD, `tinypar` để ngắt câu/đoạn. Add-on tải từ Hugging Face `TelegramMessenger/TinyASR` ở lần chạy đầu, sau đó chạy offline.
+- Suy luận trên CPU bằng thư viện Rust gốc của TinyASR (không cần GPU, PyTorch hay onnxruntime Python).
+- Không cần custom component, không cần quyền Supervisor.
+- Kiến trúc image: `amd64`, `aarch64`.
+- Kết quả đo trên máy test 2 vCPU (không phải GPU): nạp model 0,31 s; 6,6 s audio tiếng Việt nhận dạng trong 0,86–0,99 s (khoảng 6,7–7,7 lần thời gian thực); RSS tiến trình khoảng 93 MB.
+
+## Yêu cầu
+
+- Home Assistant OS hoặc Supervised (chạy dạng add-on).
+- Mạng tới `huggingface.co` ở lần chạy đầu để tải khoảng 41 MiB model (ASR, VAD, tinypar). Các lần sau không cần mạng.
+- CPU 2 nhân trở lên; RAM trống khoảng 150 MB.
+
+## Cài đặt
+
+Repo private là nguồn phát triển; CI build image đa kiến trúc `ghcr.io/trankhanhduy2929-beep/tinyasr_stt` và đồng bộ metadata sang repo public sau khi build xong.
+
+1. Trong Home Assistant: **Cài đặt → Add-ons → Add-on Store → ⋮ → Repositories**, thêm URL:
+
+   ```text
+   https://github.com/trankhanhduy2929-beep/my_hass_addon_public
+   ```
+
+2. Tải lại trang Add-on Store, cài **TinyASR Vietnamese STT**, bấm **Start**, mở tab **Log** và chờ dòng `TinyASR ready: model=vi ...`. Lần đầu add-on tải model; thời gian tùy tốc độ mạng.
+3. Vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Wyoming**:
+   - Host: `local-tinyasr_stt`
+   - Port: `10300`
+
+   Nếu Home Assistant không phân giải được hostname trên, dùng IP của Home Assistant; cổng `10300` đã được map ra host.
+4. Trong pipeline **Assist**, chọn engine `tinyasr` ở phần **Speech-to-text**.
+5. Mở panel **TinyASR STT** (trang ingress) để ghi âm thử hoặc tải tệp WAV và xem kết quả, thời gian xử lý, trạng thái model.
+
+Bạn cũng có thể gọi thẳng Wyoming server từ máy khác trong mạng LAN bằng `tcp://<IP-HA>:10300`.
+
+## Options
+
+| Option | Mặc định | Mô tả |
+| --- | --- | --- |
+| `language` | `vi` | Mã ngôn ngữ TinyASR. Dùng `vi` cho tiếng Việt; chấp nhận mã có vùng như `vi-VN` (tự khớp model `vi`). Đổi sang ngôn ngữ khác sẽ tải model tương ứng trong `models.json`. |
+| `beam_size` | `4` | Độ rộng beam của lượt giải mã full-context, từ 1 đến 8. `4` là mặc định của TinyASR; `1` là tham lam, nhanh nhất. |
+| `threads` | `0` | Số luồng CPU cho các bước tính toán nặng. `0` = tự động: số nhân hiệu năng cao (fast cores) nếu kernel công bố, tối đa 8. |
+| `preload_model` | `true` | Tải và nạp model ngay khi add-on khởi động. Tắt để tải ở request nhận dạng đầu tiên. |
+| `hotwords` | `""` | Tên riêng, tên thiết bị, địa danh cần gợi ý. Mỗi cụm từ một dòng hoặc cách nhau bằng dấu phẩy, tối đa 200 cụm từ, mỗi cụm tối đa 80 ký tự. |
+| `log_level` | `info` | Mức log: `trace`, `debug`, `info`, `warning`, `error`. |
+
+Sau khi đổi option, bấm **Restart** add-on (Supervisor không tự restart khi lưu cấu hình).
+
+## Gợi ý nhận dạng (context biasing)
+
+TinyASR hỗ trợ bias beam search theo danh sách từ/cụm từ. Add-on gộp hai nguồn:
+
+- Option `hotwords` của add-on.
+- `transcript_names` và `transcript_terms` mà Home Assistant gửi kèm sự kiện Wyoming `Transcribe` (tên entity, khu vực, thuật ngữ Assist).
+
+Add-on truyền danh sách đã gộp cho `set_context_phrases` của TinyASR trước khi giải mã. Ví dụ `hotwords`:
+
+```yaml
+hotwords: |-
+  Hà Nội
+  phòng khách
+  công tắc đèn cầu thang
+```
+
+## Model: tải, cache và cập nhật
+
+- Thư mục lưu model: `/data/models` (gồm `vi.tzf`, `silero_vad.onnx`, `tinypar.tpar`, `manifest.json`, bản cache `models.json`).
+- Danh sách model lấy từ `https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models.json`, cache 24 giờ. Add-on áp dụng đúng quy tắc phiên bản của TinyASR: với mỗi mã ngôn ngữ, chọn entry có `version` cao nhất nhưng không vượt quá `tinyasr_version()` của thư viện (hiện là 10); cùng `version` thì entry đứng trước thắng.
+- File tải về được giải nén ra file tạm rồi `os.replace` để thay thế nguyên tử; model cũ vẫn dùng được cho tới khi model mới sẵn sàng. File không còn được tham chiếu sẽ bị xóa sau khi cập nhật.
+- Nếu mạng lỗi nhưng các file trong manifest còn đủ và đúng phiên bản, add-on dùng tiếp model đã cài.
+- Nếu `tinyasr_load` báo lỗi với file đã tải, add-on xóa và tải lại một lần.
+- Muốn buộc tải lại model: dừng add-on, xóa nội dung `/data/models`, rồi khởi động lại. Hoặc dùng nút **Thử tải lại** trên trang ingress khi model đang ở trạng thái lỗi.
+- `models/*` nằm trong `backup_exclude` để bản backup của add-on gọn; sau khi restore, add-on tải lại model ở lần chạy đầu.
+
+## Kiến trúc và mã nguồn
+
+```text
+tinyasr_stt/
+├── config.yaml                  # metadata add-on, options/schema
+├── Dockerfile                   # 2 stage: Rust builder + Python 3.13 slim
+├── requirements.txt             # wyoming, aiohttp, numpy, soxr
+├── icon.png
+├── rootfs/usr/bin/tinyasr_stt
+├── translations/{vi,en}.yaml
+├── app/
+│   ├── server.py                # entrypoint, chạy Wyoming server + HTTP ingress
+│   ├── config.py                # parse options, tự chọn số luồng
+│   ├── model_store.py           # tải/giải nén/kiểm tra model, quy tắc phiên bản
+│   ├── native.py                # ctypes gọi libtinyasr_stt.so
+│   ├── engine_manager.py        # nạp model, chọn ngôn ngữ, thống kê
+│   ├── wyoming_handler.py       # giao thức Wyoming STT
+│   ├── http_api.py              # API ingress + trang thử
+│   ├── audio_utils.py           # giải mã WAV PCM, resample 16 kHz
+│   └── static/                  # index.html, style.css, app.js, favicon.svg
+├── wrapper/                     # crate Rust cdylib bọc API tinyasr
+├── vendor/tinyasr/              # mã nguồn upstream (Apache-2.0), commit ghi trong UPSTREAM_COMMIT
+└── tests/test_addon.py          # test resolver, option, WAV, manifest offline
+```
+
+- `wrapper/` biên dịch upstream TinyASR thành `libtinyasr_stt.so` với C ABI nhỏ: nạp model từ đĩa, đặt số luồng, liệt kê ngôn ngữ, nhận dạng một buffer PCM float32 16 kHz và trả JSON. Wrapper dùng mutex để tuần tự hóa suy luận và bắt panic ở biên FFI.
+- `app/engine_manager.py` chạy nạp model và suy luận trên một worker thread duy nhất, nên nhiều request đồng thời không tranh CPU và RAM.
+- Wyoming server dùng thư viện `wyoming` chính thức. Với mỗi câu lệnh, add-on nhận `Transcribe` (ngôn ngữ, tên/thuật ngữ gợi ý), các `AudioChunk` 16 kHz mono 16-bit (tự chuyển đổi nếu client gửi định dạng khác), rồi trả `Transcript` sau `AudioStop`. `Describe` trả `Info` với một ASR program `tinyasr`, một model `vi`, `requires_external_vad=False` vì TinyASR đã có Silero VAD và end-of-turn head.
+- Trang ingress gọi các API nội bộ: `GET /health`, `GET /api/status`, `POST /api/transcribe` (multipart trường `audio` hoặc raw body WAV), `POST /api/retry`. `GET /health` luôn trả 200 khi tiến trình còn sống để watchdog không restart add-on trong lúc đang tải model.
+
+## Giới hạn
+
+- Mỗi lần nhận dạng dùng đúng một ngôn ngữ. Bản này không bật `tinylid` tự nhận diện ngôn ngữ; mặc định là `vi`.
+- Add-on dùng lượt giải mã full-context cho cả câu (`Transcription`), chính xác hơn streaming, và trả transcript sau `AudioStop`. Không có partial transcript trong lúc người dùng đang nói.
+- Giới hạn 120 giây audio mỗi request Wyoming và mỗi lần upload; upload tối đa 16 MiB.
+- Trang thử nhận WAV PCM 8/16/24/32-bit, mono hoặc đa kênh; tự resample về 16 kHz mono bằng `soxr` (fallback nội suy tuyến tính nếu thiếu `soxr`). Không nhận WAV float/ADPCM, MP3, M4A.
+- Trang ingress chỉ có giao diện sáng, không phụ thuộc CDN/font ngoài.
+
+## Phát triển và kiểm thử
+
+```bash
+# Python: format, lint, unit test (không cần mạng, không cần thư viện native)
+python3 -m venv .venv && .venv/bin/pip install ruff pytest numpy soxr
+.venv/bin/ruff format tinyasr_stt/app tinyasr_stt/tests
+.venv/bin/ruff check tinyasr_stt/app tinyasr_stt/tests
+.venv/bin/pytest -q tinyasr_stt/tests
+
+# Build thư viện native
+cd tinyasr_stt/wrapper
+cargo build --release --locked --offline
+
+# Chạy thử cục bộ (không cần HA)
+cd ../app
+TINYASR_STT_LIB=../wrapper/target/release/libtinyasr_stt.so python3 server.py \
+  --data-dir /tmp/tinyasr-data --wyoming-port 10300 --ingress-port 8099
+```
+
+CI build image `ghcr.io/trankhanhduy2929-beep/tinyasr_stt` cho `amd64` và `aarch64` bằng `docker build tinyasr_stt` (context là thư mục add-on).
+
+## Giấy phép và ghi công
+
+- Mã nguồn và model TinyASR: [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr), giấy phép Apache-2.0. Phần vendored nằm ở `tinyasr_stt/vendor/tinyasr/`, commit upstream ghi trong `UPSTREAM_COMMIT`.
+- Silero VAD: giấy phép MIT (được nhúng trong quy trình tải model của TinyASR).
+- Wrapper và mã Python của add-on: Apache-2.0.

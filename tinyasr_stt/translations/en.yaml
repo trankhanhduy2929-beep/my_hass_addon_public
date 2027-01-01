@@ -1,0 +1,31 @@
+configuration:
+  language:
+    name: Language
+    description: >-
+      TinyASR language code (default vi for Vietnamese). Region-qualified codes
+      such as vi-VN are accepted and resolved against TinyASR's models.json.
+      Switching to another language downloads its model (about 30–39 MiB).
+  beam_size:
+    name: Beam size
+    description: >-
+      Beam width of the full-context decoding pass. 4 is TinyASR's default
+      (accuracy/speed balance); 1 is greedy and fastest.
+  threads:
+    name: CPU threads
+    description: >-
+      Threads used for heavy math steps. 0 = automatic: the fast-core count
+      when the kernel exposes it, capped at 8 threads.
+  preload_model:
+    name: Load model at startup
+    description: >-
+      Download and load the model when the add-on starts so it is ready
+      immediately. Disable to load lazily on the first transcription request.
+  hotwords:
+    name: Hint phrases
+    description: >-
+      Proper nouns, device names, places… to bias recognition. One phrase per
+      line or comma-separated (up to 200 phrases). Home Assistant also forwards
+      Assist entity names and terms as hints when available.
+  log_level:
+    name: Log level
+    description: Add-on log verbosity.
