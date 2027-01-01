@@ -1,5 +1,5 @@
 name: TinyASR Vietnamese STT
-version: "0.2.1"
+version: "0.3.0"
 slug: tinyasr_stt
 description: >-
   Nhận dạng giọng nói tiếng Việt cục bộ bằng TinyASR (INT4 Zipformer, ~39 MiB)
@@ -17,6 +17,7 @@ ingress_stream: false
 panel_icon: mdi:account-voice
 panel_title: TinyASR STT
 host_network: false
+homeassistant_api: true
 ports:
   10500/tcp: 10500
 ports_description:
@@ -30,6 +31,7 @@ options:
   threads: 0
   preload_model: true
   hotwords: ""
+  hass_context: true
   log_level: info
 schema:
   language: str
@@ -37,5 +39,6 @@ schema:
   threads: int(0,32)
   preload_model: bool
   hotwords: str
+  hass_context: bool
   log_level: list(trace|debug|info|warning|error)
 image: "ghcr.io/trankhanhduy2929-beep/tinyasr_stt"

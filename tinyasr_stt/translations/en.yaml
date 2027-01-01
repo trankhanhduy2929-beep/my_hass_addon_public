@@ -26,6 +26,12 @@ configuration:
       Proper nouns, device names, places… to bias recognition. One phrase per
       line or comma-separated (up to 200 phrases). Home Assistant also forwards
       Assist entity names and terms as hints when available.
+  hass_context:
+    name: Use Home Assistant entity/area names as hints
+    description: >-
+      Read entity friendly names and area names from Home Assistant Core to bias
+      recognition (up to 64 priority phrases per request). Disable to stop the
+      add-on from reading names from Home Assistant.
   log_level:
     name: Log level
     description: Add-on log verbosity.

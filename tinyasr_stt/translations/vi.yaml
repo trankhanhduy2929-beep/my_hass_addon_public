@@ -27,6 +27,12 @@ configuration:
       xác hơn. Mỗi từ/cụm từ một dòng hoặc cách nhau bằng dấu phẩy (tối đa 200
       cụm từ). Home Assistant cũng tự gửi tên entity/thuật ngữ của Assist làm
       gợi ý khi có.
+  hass_context:
+    name: Dùng tên thiết bị/khu vực từ Home Assistant
+    description: >-
+      Đọc tên entity và khu vực từ Home Assistant Core để làm gợi ý nhận dạng
+      (tối đa 64 cụm từ ưu tiên mỗi lần). Tắt nếu không muốn add-on đọc danh
+      sách tên từ Home Assistant.
   log_level:
     name: Mức log
     description: Mức chi tiết của log add-on.
