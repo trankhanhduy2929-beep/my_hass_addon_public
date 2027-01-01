@@ -5,7 +5,7 @@ Nhận dạng giọng nói tiếng Việt cục bộ bằng TinyASR (INT4 Zipfor
 ## Cài đặt nhanh
 
 1. Bấm **Start** và chờ log báo `TinyASR ready` (lần đầu tải model từ Hugging Face, khoảng 41 MiB).
-2. **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Wyoming**: host `local-tinyasr_stt` (hoặc IP của Home Assistant), port `10500`.
+2. **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Wyoming**: host là tên máy chủ ở mục **Tên máy chủ** trong tab **Thông tin** của add-on (dạng `<mã>-tinyasr-stt`, ví dụ `011a0c26-tinyasr-stt`), hoặc IP của Home Assistant; port `10500`. Không dùng `local-tinyasr_stt`.
 3. Trong pipeline **Assist**, chọn engine `tinyasr` cho Speech-to-text.
 4. Mở panel **TinyASR STT** để thử **Ghi trực tiếp** (chữ hiện dần khi nói) hoặc tải tệp WAV.
 
@@ -29,4 +29,4 @@ Nhận dạng giọng nói tiếng Việt cục bộ bằng TinyASR (INT4 Zipfor
 - Giới hạn 120 giây mỗi lần nhận dạng/ghi trực tiếp, upload tối đa 16 MiB.
 - Lỗi thường gặp:
   - `Cannot fetch models.json`: kiểm tra DNS/mạng tới `huggingface.co`, bấm **Thử tải lại** ở trang ingress.
-  - Wyoming không kết nối: thử IP của Home Assistant thay cho `local-tinyasr_stt`, kiểm tra cổng `10500`.
+  - Wyoming không kết nối: dùng đúng tên máy chủ ở tab **Thông tin** của add-on (không dùng `local-tinyasr_stt`) hoặc IP của Home Assistant, kiểm tra cổng `10500`.

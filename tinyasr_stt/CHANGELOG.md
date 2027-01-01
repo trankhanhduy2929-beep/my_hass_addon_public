@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Sửa hướng dẫn kết nối Wyoming và lỗi thường gặp: dùng tên máy chủ hiển thị ở mục **Tên máy chủ** trong tab **Thông tin** của add-on (dạng `<mã>-tinyasr-stt`, ví dụ `011a0c26-tinyasr-stt`) hoặc IP của Home Assistant; bỏ hướng dẫn `local-tinyasr_stt` vì Supervisor không cấp hostname này.
+
 ## 0.2.0
 
 - Đổi cổng Wyoming từ `10300` sang `10500` (config add-on, server, trang ingress, tài liệu).

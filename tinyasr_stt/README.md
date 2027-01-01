@@ -27,10 +27,10 @@ Repo private là nguồn phát triển; CI build image đa kiến trúc `ghcr.io
 
 2. Tải lại trang Add-on Store, cài **TinyASR Vietnamese STT**, bấm **Start**, mở tab **Log** và chờ dòng `TinyASR ready: model=vi ...`. Lần đầu add-on tải model; thời gian tùy tốc độ mạng.
 3. Vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Wyoming**:
-   - Host: `local-tinyasr_stt`
+   - Host: tên máy chủ ghi ở mục **Tên máy chủ** trong tab **Thông tin** của add-on (dạng `<mã>-tinyasr-stt`, ví dụ `011a0c26-tinyasr-stt`)
    - Port: `10500`
 
-   Nếu Home Assistant không phân giải được hostname trên, dùng IP của Home Assistant; cổng `10500` đã được map ra host.
+   Không dùng `local-tinyasr_stt`: Supervisor không cấp hostname đó nên Home Assistant không phân giải được. Nếu không dùng được hostname (ví dụ DNS nội bộ khác), dùng IP của Home Assistant; cổng `10500` đã được map ra host.
 4. Trong pipeline **Assist**, chọn engine `tinyasr` ở phần **Speech-to-text**.
 5. Mở panel **TinyASR STT** (trang ingress) để ghi âm thử hoặc tải tệp WAV và xem kết quả, thời gian xử lý, trạng thái model.
 

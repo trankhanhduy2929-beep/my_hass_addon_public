@@ -1,5 +1,5 @@
 name: TinyASR Vietnamese STT
-version: "0.2.0"
+version: "0.2.1"
 slug: tinyasr_stt
 description: >-
   Nhận dạng giọng nói tiếng Việt cục bộ bằng TinyASR (INT4 Zipformer, ~39 MiB)
